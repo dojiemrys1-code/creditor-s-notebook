@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1437">
+<title>Créances — aperçu visuel</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232b4de0'/%3E%3Cpath d='M9 17l5 5 9-11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#eef2ff;--surface:#fff;--surface-2:#e8edff;--text:#0b1437;--muted:#505d8a;--border:#d5ddf7;
+  --primary:#2b4de0;--primary-h:#2240c4;--primary-t:#fff;--primary-soft:#e3e9ff;
+  --royal:#2b4de0;--sky:#38bdf8;--violet:#7c3aed;--navy:#0b1437;--navy-2:#16206b;
+  --grad:linear-gradient(135deg,#2b4de0 0%,#6d3fe8 100%);--grad-sky:linear-gradient(135deg,#38bdf8 0%,#2b4de0 100%);--grad-hero:linear-gradient(120deg,#0b1437 0%,#1c36b8 55%,#7c3aed 100%);
+  --ok:#0f7a4d;--ok-soft:#dcf5ea;--warn:#8a5a00;--warn-soft:#fdf0d4;--bad:#c0262d;--bad-soft:#fde6e7;--info:#1d4fbf;--info-soft:#dde8ff;
+  --c1:#2b4de0;--c2:#8b5cf6;--c3:#38bdf8;--shadow:0 1px 2px rgba(11,20,55,.06),0 8px 24px rgba(43,77,224,.08);
+  --r:14px;--nav-h:64px;--side-w:248px;
+}
+:root[data-theme=dark]{
+  --bg:#070b1f;--surface:#0f1634;--surface-2:#172049;--text:#eaefff;--muted:#9eabdc;--border:#243063;
+  --primary:#8aa2ff;--primary-h:#a9bcff;--primary-t:#060b24;--primary-soft:#1a2658;
+  --ok:#4ade80;--ok-soft:#10301f;--warn:#fbbf24;--warn-soft:#352a0c;--bad:#ff8a8f;--bad-soft:#3b1620;--info:#7dc4ff;--info-soft:#12294f;
+  --c1:#6d8dff;--c2:#a78bfa;--c3:#38bdf8;--shadow:0 8px 28px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{line-height:1.25;margin:0}
+h1{font-size:1.5rem;font-weight:700;letter-spacing:-.01em}h2{font-size:1.1rem;font-weight:650}h3{font-size:1rem;font-weight:650}
+p{margin:0}a{color:var(--primary);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.boot{display:grid;place-items:center;min-height:100vh}
+.spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Layout */
+.shell{display:flex;min-height:100vh}
+.side{display:none;width:var(--side-w);background:var(--surface);border-right:1px solid var(--border);padding:20px 14px;position:sticky;top:0;height:100vh;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;padding:4px 10px 16px}
+.brand .logo{width:32px;height:32px;border-radius:9px;background:var(--primary);color:var(--primary-t);display:grid;place-items:center}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;color:var(--muted);font-weight:550;min-height:44px}
+.nav a:hover{background:var(--surface-2);text-decoration:none;color:var(--text)}
+.nav a[aria-current=page]{background:var(--primary-soft);color:var(--primary)}
+.nav .badge{margin-left:auto}
+.main{flex:1;min-width:0;padding:16px 16px calc(var(--nav-h) + 24px)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.top h1{flex:1;min-width:0}
+.bottom{position:fixed;inset:auto 0 0 0;height:var(--nav-h);padding-bottom:env(safe-area-inset-bottom,0);background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:20}
+.bottom a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.72rem;color:var(--muted);min-height:44px;font-weight:550}
+.bottom a:hover{text-decoration:none}.bottom a[aria-current=page]{color:var(--primary)}
+.wrap{max-width:1100px;margin:0 auto}
+@media(min-width:900px){.side{display:flex}.bottom{display:none}.main{padding:28px 32px 40px}}
+
+/* Components */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.card+.card,.stack>*+*{margin-top:14px}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.split{grid-template-columns:3fr 2fr}}
+.split{display:grid;gap:14px}.split>.card{margin:0}
+.stat .l{color:var(--muted);font-size:.82rem}.stat .v{font-size:1.35rem;font-weight:700;margin-top:2px;letter-spacing:-.01em;overflow-wrap:anywhere}.stat .s{font-size:.78rem;color:var(--muted);margin-top:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:600;text-decoration:none!important;transition:background .15s}
+.btn:hover{background:var(--surface-2)}
+.btn.p{background:var(--primary);border-color:var(--primary);color:var(--primary-t)}.btn.p:hover{background:var(--primary-h)}
+.btn.d{color:var(--bad);border-color:var(--bad-soft)}.btn.d:hover{background:var(--bad-soft)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:.9rem}.btn.ghost{border-color:transparent;background:transparent}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.muted{color:var(--muted)}.sm{font-size:.85rem}.right{text-align:right}.nowrap{white-space:nowrap}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:5px}
+.field{margin-bottom:14px}.hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+input,select,textarea{width:100%;min-height:44px;padding:9px 12px;background:var(--surface);border:1px solid var(--border);border-radius:10px}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;accent-color:var(--primary)}
+.chk{display:flex;align-items:center;gap:10px;font-weight:500;padding:6px 0;min-height:44px;cursor:pointer}.chk label{margin:0;font-weight:500;cursor:pointer}
+.formgrid{display:grid;gap:0 12px;grid-template-columns:1fr}@media(min-width:640px){.formgrid{grid-template-columns:1fr 1fr}.formgrid .full{grid-column:1/-1}}
+.err{color:var(--bad);font-size:.88rem;margin:6px 0;min-height:1em}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:650;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}.pill.warn{background:var(--warn-soft);color:var(--warn)}.pill.bad{background:var(--bad-soft);color:var(--bad)}.pill.info{background:var(--info-soft);color:var(--info)}
+.badge{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--bad);color:#fff;font-size:.72rem;font-weight:700;display:inline-grid;place-items:center}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th{text-align:left;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:10px 14px;background:var(--surface-2);white-space:nowrap}
+td{padding:12px 14px;border-top:1px solid var(--border);vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--surface-2)}
+.list{display:flex;flex-direction:column}.list .it{display:flex;gap:12px;align-items:center;padding:12px 2px;border-top:1px solid var(--border)}.list .it:first-child{border-top:0}
+.it .main2{flex:1;min-width:0}.it .t{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}.empty h3{color:var(--text);margin:8px 0 4px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}.tabs button{border:1px solid var(--border);background:var(--surface);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer;font-weight:600;white-space:nowrap;color:var(--muted)}.tabs button[aria-pressed=true]{background:var(--primary);color:var(--primary-t);border-color:var(--primary)}
+.bar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}.bar>i{display:block;height:100%;background:var(--primary);border-radius:99px;transition:width .4s}
+.banner{padding:14px 16px;border-radius:var(--r);background:var(--primary-soft);color:var(--text);border:1px solid var(--border);display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.banner.warn{background:var(--warn-soft)}.banner.bad{background:var(--bad-soft)}
+.banner .sp{min-width:200px}
+.chart{width:100%;height:auto;max-height:240px;display:block}.chart text{fill:var(--muted);font-size:10px}
+.legend{display:flex;gap:14px;font-size:.8rem;color:var(--muted);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+
+/* Auth */
+.authwrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.authcard{width:100%;max-width:420px}
+.authcard .brand{justify-content:center;padding-bottom:6px;font-size:1.3rem}
+.plan{position:relative;display:flex;flex-direction:column;gap:10px}.plan .price{font-size:1.6rem;font-weight:750}.plan ul{margin:0;padding-left:18px;color:var(--muted);font-size:.9rem}.plan.cur{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft)}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:10px;padding:3px}.seg button{border:0;background:transparent;min-height:38px;padding:0 14px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted)}.seg button[aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+
+/* Dialog + toasts */
+dialog{border:1px solid var(--border);border-radius:16px;padding:0;background:var(--surface);color:var(--text);width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(8,14,12,.55)}
+.dlg{padding:20px;overflow:auto;max-height:calc(100vh - 24px)}.dlg h2{margin-bottom:14px}.dlg .actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+#toasts{position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h) + 12px);z-index:100;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+@media(min-width:900px){#toasts{bottom:20px;align-items:flex-end;right:20px;left:auto}}
+.toast{pointer-events:auto;background:var(--text);color:var(--bg);padding:12px 16px;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.25);max-width:420px;animation:in .2s}
+.toast.bad{background:var(--bad);color:#fff}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.skeleton{height:84px;border-radius:var(--r);background:linear-gradient(90deg,var(--surface-2),var(--surface),var(--surface-2));background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.side,.bottom,.top .btn{display:none!important}}
+
+/* ===== Thème v2 : bleu nuit, bleu roi, bleu ciel, violet ===== */
+body{background:radial-gradient(1100px 500px at 85% -10%,rgba(124,58,237,.10),transparent 60%),radial-gradient(900px 480px at -10% 0%,rgba(56,189,248,.12),transparent 55%),var(--bg);background-attachment:fixed}
+:root[data-theme=dark] body{background:radial-gradient(1100px 500px at 85% -10%,rgba(124,58,237,.22),transparent 60%),radial-gradient(900px 480px at -10% 0%,rgba(56,189,248,.10),transparent 55%),var(--bg)}
+.side{background:linear-gradient(185deg,#0b1437 0%,#121b5a 60%,#2a1b73 100%);border-right:0;color:#fff}
+.side .brand{color:#fff}.side .brand .logo,.authcard .brand .logo{background:var(--grad-sky);color:#fff;box-shadow:0 6px 18px rgba(56,189,248,.35)}
+.nav a{color:rgba(255,255,255,.74);transition:background .2s,color .2s,transform .2s}
+.nav a:hover{background:rgba(255,255,255,.09);color:#fff;transform:translateX(2px)}
+.nav a[aria-current=page]{background:var(--grad);color:#fff;box-shadow:0 6px 16px rgba(43,77,224,.45)}
+.side .card{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);color:#fff;box-shadow:none}
+.side .card .muted{color:rgba(255,255,255,.7)}
+.side .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff}.side .btn:hover{background:rgba(255,255,255,.16)}
+.bottom{background:linear-gradient(90deg,#0b1437,#16206b);border-top:0;box-shadow:0 -8px 24px rgba(11,20,55,.25)}
+.bottom a{color:rgba(255,255,255,.7)}.bottom a[aria-current=page]{color:#7dd3fc}
+.bottom a[aria-current=page] svg{filter:drop-shadow(0 0 8px rgba(56,189,248,.8))}
+h1{background:linear-gradient(90deg,var(--text),var(--primary));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.top h1{font-size:1.65rem;font-weight:800}
+.card{border-radius:var(--r);border:1px solid var(--border);transition:transform .2s,box-shadow .2s}
+.card.stat:hover,.card.plan:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(43,77,224,.18)}
+.main .wrap>*{animation:rise .45s cubic-bezier(.2,.7,.2,1) both}
+.main .wrap>*:nth-child(2){animation-delay:.04s}.main .wrap>*:nth-child(3){animation-delay:.08s}.main .wrap>*:nth-child(4){animation-delay:.12s}.main .wrap>*:nth-child(5){animation-delay:.16s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.btn{border-radius:12px;font-weight:650;transition:transform .15s,box-shadow .2s,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.p{background:var(--grad);border:0;color:#fff;box-shadow:0 8px 20px rgba(43,77,224,.35)}
+.btn.p:hover{background:var(--grad);filter:brightness(1.08);box-shadow:0 12px 26px rgba(109,63,232,.42)}
+.btn.p:active{transform:translateY(0) scale(.98)}
+:root[data-theme=dark] .btn.p{color:#fff}
+.tabs button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(43,77,224,.35)}
+.seg button[aria-pressed=true]{background:var(--grad)}
+.tabs button{transition:background .2s,transform .15s}.tabs button:hover{transform:translateY(-1px)}
+.bar{height:10px;background:var(--surface-2)}.bar>i{background:linear-gradient(90deg,#38bdf8,#2b4de0,#8b5cf6);background-size:200% 100%;animation:flow 4s linear infinite}
+@keyframes flow{to{background-position:-200% 0}}
+th{background:linear-gradient(90deg,var(--surface-2),transparent)}
+tr.click:hover td{background:var(--primary-soft)}
+.pill.info{background:var(--info-soft);color:var(--info)}
+.badge{background:linear-gradient(135deg,#f43f5e,#8b5cf6);box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+.banner{background:linear-gradient(100deg,var(--primary-soft),rgba(56,189,248,.14));border-color:rgba(43,77,224,.25)}
+.banner.warn{background:var(--warn-soft)}
+input:focus,select:focus,textarea:focus{border-color:var(--royal);box-shadow:0 0 0 4px rgba(43,77,224,.16)}
+dialog{border-radius:20px;border:0}
+dialog::backdrop{background:rgba(7,11,31,.62);backdrop-filter:blur(3px)}
+.toast{background:linear-gradient(135deg,#0b1437,#2a2f9e);color:#fff}
+/* Bandeau d'accueil */
+.hero{position:relative;overflow:hidden;background:var(--grad-hero);color:#fff;border-radius:20px;padding:22px 20px;margin-bottom:16px;box-shadow:0 18px 44px rgba(43,77,224,.35)}
+.hero::before{content:"";position:absolute;width:320px;height:320px;right:-80px;top:-120px;background:radial-gradient(circle,rgba(125,211,252,.55),transparent 65%);animation:float 9s ease-in-out infinite}
+.hero::after{content:"";position:absolute;width:260px;height:260px;left:30%;bottom:-170px;background:radial-gradient(circle,rgba(167,139,250,.55),transparent 65%);animation:float 11s ease-in-out infinite reverse}
+@keyframes float{50%{transform:translate(-18px,14px) scale(1.08)}}
+.hero>*{position:relative;z-index:1}
+.hello{font-weight:650;opacity:.9}.hero-l{font-size:.85rem;opacity:.8;margin-top:12px}
+.hero-v{font-size:clamp(1.6rem,6vw,2.5rem);font-weight:800;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chips span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(6px);border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:650}
+/* Cartes chiffrées colorées */
+.kpi .card{position:relative;overflow:hidden;padding-top:20px}
+.kpi .card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--grad-sky)}
+.kpi .card:nth-child(2)::before{background:linear-gradient(90deg,#2b4de0,#6d3fe8)}
+.kpi .card:nth-child(3)::before{background:linear-gradient(90deg,#8b5cf6,#f43f5e)}
+.kpi .card:nth-child(4)::before{background:linear-gradient(90deg,#0b1437,#2b4de0)}
+.stat .v{font-weight:800}
+/* Authentification */
+.authwrap{background:radial-gradient(700px 420px at 15% 10%,rgba(56,189,248,.35),transparent 60%),radial-gradient(700px 480px at 90% 90%,rgba(139,92,246,.45),transparent 60%),linear-gradient(160deg,#0b1437,#16206b 55%,#2a1b73)}
+.authcard .brand{color:#fff}.authcard>p.muted{color:rgba(255,255,255,.78)}
+.authcard .card{border-radius:20px;box-shadow:0 30px 70px rgba(0,0,0,.4);animation:rise .5s both}
+.authcard>p a{color:#7dd3fc}
+.plan.cur{border-color:var(--royal);box-shadow:0 0 0 3px rgba(43,77,224,.18)}
+.plan .price{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:800}
+.skeleton{background:linear-gradient(90deg,var(--surface-2),var(--primary-soft),var(--surface-2));background-size:200% 100%}
+.spinner{border-top-color:var(--violet)}
+
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"><div class="boot"><div class="spinner" role="status" aria-label="Chargement"></div></div></div>
+<div id="toasts" aria-live="assertive"></div>
+<dialog id="dlg"></dialog>
+<script>
+/* APERÇU VISUEL UNIQUEMENT — simule l'API avec des données d'exemple en mémoire. Ne fait pas partie du produit. */
+(() => {
+  const DAY = 864e5, iso = (d) => new Date(d).toISOString(), ymd = (off) => new Date(Date.now() + off * DAY).toISOString().slice(0, 10);
+  const db = { nid: 100, plan: 'pro' };
+  const C = [[1, 'Jean Obame', '+24106123456'], [2, 'Marie Nzé', '+24107445566'], [3, 'Paul Mouketou', '+24166778899'], [4, 'Awa Diallo', '+24105990011']].map(([id, n, p]) => ({ id, full_name: n, phone: p, email: null, address: null, notes: null, consent_notifications: 1, archived_at: null, created_at: iso(Date.now() - 30 * DAY) }));
+  const rule = (o) => ({ offset_days: o, send_time: '09:00', channel: 'sms' });
+  const D = [
+    { id: 1, public_id: 'DET-A1B2C3D4E5', cid: 1, amount: 25000, cur: 'XAF', created: ymd(-12), due: ymd(5), desc: 'Crédit épicerie', cat: 'credit_purchase', pays: [[10000, -3, 'airtel_money']], rules: [-2, -1, 0] },
+    { id: 2, public_id: 'DET-F6A7B8C9D0', cid: 2, amount: 80000, cur: 'XAF', created: ymd(-40), due: ymd(-6), desc: 'Avance sur marchandises', cat: 'commercial_credit', pays: [], rules: [-3, 0, 1] },
+    { id: 3, public_id: 'DET-1122334455', cid: 3, amount: 15000, cur: 'XAF', created: ymd(-20), due: ymd(-2), desc: 'Prêt personnel', cat: 'personal_loan', pays: [[15000, -2, 'cash']], rules: [-1, 0] },
+    { id: 4, public_id: 'DET-66778899AA', cid: 4, amount: 120000, cur: 'XAF', created: ymd(-5), due: ymd(18), desc: 'Commande de riz', cat: 'credit_purchase', pays: [], rules: [-7, -2, 0] },
+    { id: 5, public_id: 'DET-BBCCDDEEFF', cid: 2, amount: 4500, cur: 'EUR', created: ymd(-8), due: ymd(9), desc: 'Matériel importé', cat: 'commercial_credit', pays: [[1500, -1, 'bank_transfer']], rules: [-1] },
+  ].map(d => ({ ...d, paused: false, archived_at: null, cancelled: false, pays: d.pays.map(([a, off, m], i) => ({ id: d.id * 10 + i, txn_id: 'TXN-' + (d.id * 7919 + i * 31).toString(16).toUpperCase().padStart(10, '0'), amount_minor: a * (d.cur === 'EUR' ? 100 : 1), paid_at: ymd(off), method: m, reference: null, voided_at: null })) }));
+  D[4].amount *= 100;
+  const paid = (d) => d.pays.filter(p => !p.voided_at).reduce((a, p) => a + p.amount_minor, 0);
+  const view = (d) => { const a = d.cur === 'EUR' ? d.amount : d.amount, pd = paid(d), rem = a - pd, st = d.cancelled ? 'cancelled' : rem <= 0 ? 'paid' : pd > 0 ? 'partial' : 'pending'; const overdue = (st === 'pending' || st === 'partial') && d.due < ymd(0); const c = C.find(x => x.id === d.cid);
+    return { id: d.id, public_id: d.public_id, customer_id: d.cid, customer_name: c.full_name, customer_phone: c.phone, customer: { id: c.id, full_name: c.full_name, phone: c.phone }, amount_minor: a, currency: d.cur, created_date: d.created, due_date: d.due, description: d.desc, category: d.cat, notes: null, status: st, reminders_paused: d.paused ? 1 : 0, archived_at: d.archived_at, paid_minor: pd, remaining_minor: rem, overdue, display_status: overdue ? 'overdue' : st }; };
+  const remindersOf = (d) => d.rules.map((o, i) => { const at = new Date(d.due + 'T08:00:00Z').getTime() + o * DAY, past = at < Date.now(); const st = d.cancelled || (paid(d) >= d.amount) ? 'cancelled' : past ? (d.id === 2 && o === 0 ? 'failed' : 'sent') : 'pending';
+    return { id: d.id * 100 + i, debt: d.public_id, customer: C.find(c => c.id === d.cid).full_name, channel: 'sms', scheduled_at: iso(at), status: st, attempts: st === 'sent' ? 1 : st === 'failed' ? 3 : 0, last_error: st === 'failed' ? 'Numéro injoignable (exemple)' : null, sent_at: st === 'sent' ? iso(at + 60000) : null, cost_minor: st === 'sent' ? 25 : 0, delivery_status: null }; });
+  const planDefs = [
+    { code: 'starter', name: 'Starter', price_monthly: 5000, price_yearly: 50000, max_customers: 10, max_active_debts: 30, features: ['clients', 'debts', 'reminders', 'history', 'partial_payments', 'dashboard_basic', 'inbox'] },
+    { code: 'pro', name: 'Pro', price_monthly: 7500, price_yearly: 75000, max_customers: 50, max_active_debts: null, features: ['clients', 'debts', 'reminders', 'history', 'partial_payments', 'dashboard_basic', 'inbox', 'overdue_followups', 'pdf_receipts', 'excel_export', 'monthly_stats', 'financial_reports', 'full_history', 'priority_support'] },
+    { code: 'business', name: 'Business', price_monthly: 12000, price_yearly: 120000, max_customers: null, max_active_debts: null, features: ['clients', 'debts', 'reminders', 'history', 'partial_payments', 'dashboard_basic', 'inbox', 'overdue_followups', 'pdf_receipts', 'excel_export', 'monthly_stats', 'financial_reports', 'full_history', 'priority_support', 'multi_shop', 'employees', 'roles', 'activity_log', 'dashboard_advanced', 'detailed_reports', 'backups'] }];
+  const bal = (cid) => { const m = {}; D.filter(d => d.cid === cid && !d.cancelled).forEach(d => { const v = view(d); if (v.remaining_minor > 0) m[d.cur] = (m[d.cur] || 0) + v.remaining_minor; }); return Object.entries(m).map(([currency, remaining]) => ({ currency, remaining })); };
+  const sub = () => { const p = planDefs.find(x => x.code === db.plan); return { plan: { code: p.code, name: p.name, features: p.features, maxCustomers: p.max_customers, maxActiveDebts: p.max_active_debts }, status: 'trial', active: true, expiresAt: iso(Date.now() + 5 * DAY), period: 'monthly', trialUsed: true, customers: C.length, activeDebts: D.filter(d => ['pending', 'partial'].includes(view(d).status)).length }; };
+  const me = () => ({ user: { id: 1, email: 'jean@supérette-mba.ga', full_name: 'Jean Mba', phone: null, theme: document.documentElement.dataset.theme || 'light', onboarded: true, platform_role: 'user', org_role: 'owner', email_verified: true }, workspace: { id: 1, name: 'Supérette Mba', phone: '+241 06 00 00 00', address: 'Libreville', default_currency: 'XAF', timezone: 'Africa/Libreville', language: 'fr', default_reminder_time: '09:00', notify_channel: 'sms', has_logo: false }, subscription: sub(), channels: { sms: true, whatsapp: true }, csrf: 'preview' });
+  const detail = (d) => ({ ...view(d), rules: d.rules.map(rule), payments: d.pays, reminders: remindersOf(d), history: [...d.pays.map(p => ({ action: 'payment', details: '{}', at: p.paid_at + 'T10:00:00Z' })), { action: 'created', details: '{}', at: d.created + 'T09:00:00Z' }].reverse() });
+  const dashboard = (q) => { const today = ymd(0), cur = {}; const g = (c) => cur[c] ||= { currency: c, receivables_minor: 0, recovered_minor: 0, remaining_minor: 0, overdue_count: 0, overdue_minor: 0, active_count: 0, upcoming_minor: 0, recovery_rate: 0 };
+    D.forEach(d => { const v = view(d), c = g(d.cur); if (!d.cancelled) c.receivables_minor += v.amount_minor; c.recovered_minor += v.paid_minor; if (['pending', 'partial'].includes(v.status)) { c.remaining_minor += v.remaining_minor; c.active_count++; if (v.overdue) { c.overdue_count++; c.overdue_minor += v.remaining_minor; } else if (d.due <= ymd(7)) c.upcoming_minor += v.remaining_minor; } });
+    Object.values(cur).forEach(c => { const t = c.recovered_minor + c.remaining_minor; c.recovery_rate = t ? Math.round(c.recovered_minor / t * 1000) / 10 : 0; });
+    const months = Array.from({ length: 12 }, (_, i) => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - (11 - i)); return d.toISOString().slice(0, 7); });
+    const seed = [0, 0, 0, 0, 40000, 55000, 30000, 90000, 70000, 110000, 95000, 0]; const by = { XAF: { created: seed.map((v, i) => i === 11 ? D.filter(d => d.cur === 'XAF').reduce((a, d) => a + d.amount, 0) - 0 : v), repaid: seed.map((v, i) => i === 11 ? 25000 : Math.round(v * .6)) } };
+    const split = ['pending', 'partial', 'paid'].map(s => ({ status: s, n: D.filter(d => view(d).status === s).length })).filter(s => s.n);
+    return { period: { from: today.slice(0, 8) + '01', to: today }, customers: C.length, activeDebts: sub().activeDebts, overdueCount: Object.values(cur).reduce((a, c) => a + c.overdue_count, 0), currencies: Object.values(cur), statusSplit: split, series: { months, byCurrency: by }, defaultCurrency: 'XAF',
+      recentOps: [{ action: 'payment', at: iso(Date.now() - 3 * DAY), public_id: D[0].public_id, full_name: 'Jean Obame' }, { action: 'created', at: iso(Date.now() - 5 * DAY), public_id: D[3].public_id, full_name: 'Awa Diallo' }, { action: 'payment', at: iso(Date.now() - 2 * DAY), public_id: D[2].public_id, full_name: 'Paul Mouketou' }],
+      upcoming: D.filter(d => ['pending', 'partial'].includes(view(d).status)).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 6).map(d => { const v = view(d); return { public_id: d.public_id, due_date: d.due, amount_minor: v.amount_minor, currency: d.cur, full_name: v.customer_name, remaining_minor: v.remaining_minor, overdue: v.overdue }; }) }; };
+  const inbox = [{ id: 1, kind: 'overdue', title: 'Dette en retard', body: 'Marie Nzé — échéance dépassée', link: '#/debts/' + D[1].public_id, read_at: null, created_at: iso(Date.now() - 3600e3) }, { id: 2, kind: 'payment', title: 'Remboursement reçu', body: '10 000 FCFA — ' + D[0].public_id, link: '#/debts/' + D[0].public_id, read_at: iso(Date.now()), created_at: iso(Date.now() - 3 * DAY) }];
+  const J = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
+  const ERR = (m, s = 400) => J({ error: m, code: 'preview' }, s);
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (url, o = {}) => {
+    if (!String(url).startsWith('/api')) return realFetch(url, o);
+    const m = (o.method || 'GET').toUpperCase(), [path, qs] = String(url).slice(4).split('?'), q = new URLSearchParams(qs || ''), body = o.body && typeof o.body === 'string' ? JSON.parse(o.body) : {}; let x;
+    await new Promise(r => setTimeout(r, 120));
+    if (path === '/public/plans') return J(planDefs);
+    if (path === '/auth/me') return J(me());
+    if (path === '/auth/logout') return J({ ok: true });
+    if (path === '/auth/profile') return J(me());
+    if (path === '/inbox' && m === 'GET') return J({ unread: inbox.filter(n => !n.read_at).length, items: inbox });
+    if (path === '/inbox/read') { inbox.forEach(n => n.read_at ||= iso(Date.now())); return J({ ok: true }); }
+    if (path === '/dashboard') return J(dashboard(q));
+    if (path === '/customers' && m === 'GET') { const s = (q.get('q') || '').toLowerCase(); return J(q.get('archived') === '1' ? [] : C.filter(c => !s || c.full_name.toLowerCase().includes(s) || c.phone.includes(s)).map(c => ({ ...c, balances: bal(c.id) }))); }
+    if (path === '/customers' && m === 'POST') { const c = { id: ++db.nid, full_name: body.full_name, phone: body.phone.startsWith('+') ? body.phone : '+241' + body.phone.replace(/\D/g, '').replace(/^0?/, '0'), email: body.email, address: body.address, notes: body.notes, consent_notifications: 1, archived_at: null, created_at: iso(Date.now()) }; C.push(c); return J({ ...c, balances: [] }, 201); }
+    if ((x = path.match(/^\/customers\/(\d+)$/)) && m === 'GET') { const c = C.find(c => c.id === +x[1]); if (!c) return ERR('Client introuvable.', 404); const ds = D.filter(d => d.cid === c.id).map(view); return J({ ...c, balances: bal(c.id), debts: ds, payments: D.filter(d => d.cid === c.id).flatMap(d => d.pays.map(p => ({ ...p, public_id: d.public_id, currency: d.cur }))) }); }
+    if (path === '/debts' && m === 'GET') { let l = D.filter(d => !d.archived_at).map(view); const st = q.get('status'), s = (q.get('q') || '').toLowerCase(); if (st) l = l.filter(d => d.display_status === st); if (s) l = l.filter(d => (d.customer_name + d.description + d.public_id).toLowerCase().includes(s)); const k = { due_date: 'due_date', amount: 'amount_minor', created: 'created_date', status: 'status' }[q.get('sort')] || 'due_date'; l.sort((a, b) => (a[k] > b[k] ? 1 : -1) * (q.get('dir') === 'desc' ? -1 : 1)); return J(q.get('archived') === '1' ? [] : l); }
+    if (path === '/debts' && m === 'POST') { const cur = body.currency || 'XAF', d = { id: ++db.nid, public_id: 'DET-' + Math.random().toString(16).slice(2, 12).toUpperCase(), cid: body.customer_id, amount: Math.round(parseFloat(String(body.amount).replace(/\s/g, '').replace(',', '.')) * (cur === 'EUR' || cur === 'USD' ? 100 : 1)), cur, created: body.created_date || ymd(0), due: body.due_date, desc: body.description, cat: body.category || 'other', pays: [], rules: (body.reminders || []).map(r => r.offset_days), paused: false, archived_at: null, cancelled: false }; D.push(d); return J(detail(d), 201); }
+    if ((x = path.match(/^\/debts\/([\w-]+)(?:\/(\w+))?$/))) { const d = D.find(d => d.public_id === x[1]); if (!d) return ERR('Dette introuvable.', 404);
+      if (!x[2] && m === 'GET') return J(detail(d));
+      if (!x[2] && m === 'PATCH') { if (body.due_date) d.due = body.due_date; if (body.description !== undefined) d.desc = body.description; return J(detail(d)); }
+      if (x[2] === 'payments') { const a = Math.round(parseFloat(String(body.amount).replace(',', '.')) * (d.cur === 'EUR' ? 100 : 1)); const v = view(d); if (!(a > 0)) return ERR('Le montant payé doit être supérieur à zéro.'); if (a > v.remaining_minor) return ERR('Le montant dépasse le solde restant.'); const p = { id: ++db.nid, txn_id: 'TXN-' + Math.random().toString(16).slice(2, 12).toUpperCase(), amount_minor: a, paid_at: body.paid_at || ymd(0), method: body.method || 'cash', reference: body.reference || null, voided_at: null }; d.pays.push(p); return J({ duplicate: false, debt: detail(d), payment_id: p.id, txn_id: p.txn_id }, 201); }
+      if (x[2] === 'pause') { d.paused = body.paused !== false; return J(detail(d)); }
+      if (x[2] === 'cancel') { d.cancelled = true; return J(detail(d)); }
+      if (x[2] === 'archive') { d.archived_at = body.archive === false ? null : iso(Date.now()); return J(detail(d)); } }
+    if (path === '/reminders') { let l = D.flatMap(remindersOf).sort((a, b) => b.scheduled_at.localeCompare(a.scheduled_at)); if (q.get('status')) l = l.filter(r => r.status === q.get('status')); return J(l); }
+    if (path === '/billing') return J({ subscription: sub(), plans: planDefs, credits: { balance: 1850, sms_price: 25, whatsapp_price: 15, min_purchase: 1000 }, payments: [{ public_id: 'PAY-EXEMPLE0001', kind: 'credits', plan_code: null, period: null, credit_amount: 2000, amount_xaf: 2000, provider: 'exemple', status: 'confirmed', created_at: iso(Date.now() - 10 * DAY), confirmed_at: iso(Date.now() - 10 * DAY) }], providers: { sms: { configured: true }, whatsapp: { configured: true }, payment: { configured: true }, email: { configured: true } }, trial_days: 7 });
+    if (path === '/credits/history') return J({ balance: 1850, items: [{ id: 3, delta: -25, kind: 'consume', ref: 'r', balance_after: 1850, created_at: iso(Date.now() - DAY) }, { id: 2, delta: -25, kind: 'consume', ref: 'r', balance_after: 1875, created_at: iso(Date.now() - 2 * DAY) }, { id: 1, delta: 2000, kind: 'purchase', ref: 'p', balance_after: 1900, created_at: iso(Date.now() - 10 * DAY) }] });
+    if (path === '/billing/checkout') return ERR("Aperçu visuel : le paiement n'est pas disponible dans ce fichier.", 503);
+    if (path === '/templates') return J({ templates: { before: 'Bonjour {client}, ceci est un rappel courtois de {entreprise} : un solde de {montant} est à régler le {echeance}. Merci.', due: "Bonjour {client}, {entreprise} vous rappelle qu'un solde de {montant} arrive à échéance aujourd'hui. Merci de votre compréhension.", after: "Bonjour {client}, {entreprise} vous informe que l'échéance du {echeance} est dépassée. Solde restant : {montant}. Merci de nous contacter." }, variables: ['{client}', '{entreprise}', '{montant}', '{echeance}'] });
+    if (path === '/settings' || path.startsWith('/templates/')) return J({ ok: true });
+    return ERR("Non disponible dans l'aperçu visuel.", 400);
+  };
+  const tag = document.createElement('div'); tag.textContent = 'APERÇU VISUEL — données d\'exemple, rien n\'est envoyé ni enregistré'; tag.style.cssText = 'position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:200;background:#8a5a00;color:#fff;font:600 11px system-ui;padding:3px 12px;border-radius:0 0 8px 8px;pointer-events:none;white-space:nowrap'; document.addEventListener('DOMContentLoaded', () => document.body.append(tag));
+})();
+
+</script>
+<script>
+'use strict';
+/* Application monopage — aucune donnée fictive : tout provient de l'API. */
+const $ = (s, r = document) => r.querySelector(s);
+const E = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('#app');
+const S = { me: null, csrf: '', plans: null };
+
+/* ---------- i18n (fr par défaut ; ajouter une langue = ajouter un objet) ---------- */
+const I18N = {
+  fr: { home: 'Accueil', dashboard: 'Tableau de bord', customers: 'Clients', debts: 'Dettes', reminders: 'Rappels', inbox: 'Alertes', billing: 'Abonnement', settings: 'Paramètres', team: 'Équipe', admin: 'Administration', logout: 'Déconnexion', more: 'Plus', login: 'Connexion', register: 'Créer un compte' },
+  en: { home: 'Home', dashboard: 'Dashboard', customers: 'Customers', debts: 'Debts', reminders: 'Reminders', inbox: 'Alerts', billing: 'Subscription', settings: 'Settings', team: 'Team', admin: 'Administration', logout: 'Log out', more: 'More', login: 'Log in', register: 'Create account' },
+};
+const t = (k) => (I18N[S.me?.workspace.language] || I18N.fr)[k] || I18N.fr[k] || k;
+
+/* ---------- Icônes ---------- */
+const P = { home: 'M3 11l9-8 9 8M5 10v10h14V10', users: 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8', file: 'M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6M8 13h8M8 17h5', bell: 'M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0', clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2', card: 'M3 6h18v12H3zM3 10h18', cog: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z', shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', plus: 'M12 5v14M5 12h14', out: 'M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9', moon: 'M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z', sun: 'M12 17a5 5 0 100-10 5 5 0 000 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4', check: 'M20 6L9 17l-5-5', dl: 'M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3', back: 'M15 18l-6-6 6-6', menu: 'M4 6h16M4 12h16M4 18h16' };
+const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n] || ''}"/></svg>`;
+
+/* ---------- Utilitaires ---------- */
+const DEC = { XAF: 0, XOF: 0, EUR: 2, USD: 2 };
+const SYM = { XAF: 'FCFA', XOF: 'FCFA (XOF)', EUR: '€', USD: '$' };
+const money = (m, c) => `${new Intl.NumberFormat('fr-FR', { minimumFractionDigits: DEC[c], maximumFractionDigits: DEC[c] }).format(m / 10 ** DEC[c]).replace(/[  ]/g, ' ')} ${SYM[c] || c}`;
+const fdate = (s) => s ? s.slice(0, 10).split('-').reverse().join('/') : '';
+const fdt = (s) => s ? new Date(s).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone: S.me?.workspace.timezone }) : '';
+const ST = { pending: ['En attente', 'info'], partial: ['Partiellement payée', 'warn'], paid: ['Payée', 'ok'], overdue: ['En retard', 'bad'], cancelled: ['Annulée', 'bad'] };
+const pill = (s) => `<span class="pill ${ST[s][1]}">${ST[s][0]}</span>`;
+const RST = { pending: ['En attente', 'info'], sending: ['Envoi…', 'info'], sent: ['Envoyé', 'ok'], failed: ['Échoué', 'bad'], cancelled: ['Annulé', 'bad'], skipped: ['Ignoré', ''] };
+const rpill = (s) => `<span class="pill ${RST[s][1]}">${RST[s][0]}</span>`;
+const METHODS = { cash: 'Espèces', airtel_money: 'Airtel Money', moov_money: 'Moov Money', bank_transfer: 'Virement bancaire', other: 'Autre' };
+const CATS = { personal_loan: 'Prêt personnel', commercial_credit: 'Crédit commercial', credit_purchase: 'Achat à crédit', other: 'Autre' };
+const OFFS = [[-7, '7 jours avant'], [-3, '3 jours avant'], [-2, '2 jours avant'], [-1, '1 jour avant'], [0, 'Le jour même'], [1, '1 jour après'], [3, '3 jours après'], [7, '7 jours après']];
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: S.me?.workspace.timezone || 'Africa/Libreville' });
+const has = (f) => S.me?.subscription.plan?.features.includes(f);
+const canManage = () => ['owner', 'manager'].includes(S.me.user.org_role);
+const isOwner = () => S.me.user.org_role === 'owner';
+
+async function api(method, url, body) {
+  const res = await fetch('/api' + url, { method, headers: { 'content-type': 'application/json', 'x-csrf-token': S.csrf }, body: body === undefined ? undefined : JSON.stringify(body), credentials: 'same-origin' });
+  const ct = res.headers.get('content-type') || '';
+  const data = ct.includes('json') ? await res.json() : null;
+  if (!res.ok) { const e = new Error(data?.error || 'Erreur inattendue.'); e.status = res.status; e.code = data?.code; if (res.status === 401 && S.me && url !== '/auth/login') { S.me = null; location.hash = '#/login'; } throw e; }
+  return data;
+}
+const get = (u) => api('GET', u), post = (u, b = {}) => api('POST', u, b), patch = (u, b = {}) => api('PATCH', u, b), put = (u, b = {}) => api('PUT', u, b);
+
+function toast(msg, bad) { const d = document.createElement('div'); d.className = 'toast' + (bad ? ' bad' : ''); d.setAttribute('role', bad ? 'alert' : 'status'); d.textContent = msg; $('#toasts').append(d); setTimeout(() => d.remove(), 4500); }
+function formData(f) { const o = {}; new FormData(f).forEach((v, k) => { o[k] = v; }); return o; }
+
+const dlg = $('#dlg');
+function modal(html, onMount) { dlg.innerHTML = `<div class="dlg">${html}</div>`; if (!dlg.open) dlg.showModal(); onMount && onMount(dlg); }
+const closeModal = () => dlg.open && dlg.close();
+function confirmBox(title, text, okLabel = 'Confirmer', danger = false) {
+  return new Promise(res => {
+    modal(`<h2>${E(title)}</h2><p class="muted">${E(text)}</p><div class="actions"><button class="btn" data-x="0">Annuler</button><button class="btn ${danger ? 'd' : 'p'}" data-x="1">${E(okLabel)}</button></div>`, d => {
+      d.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { closeModal(); res(b.dataset.x === '1'); });
+    });
+    dlg.addEventListener('close', () => res(false), { once: true });
+  });
+}
+// Formulaire modal : submit(data) doit lever une erreur affichée sous le formulaire.
+function formModal(title, body, submitLabel, submit, { danger = false } = {}) {
+  modal(`<h2>${E(title)}</h2><form novalidate>${body}<div class="err" role="alert"></div><div class="actions"><button type="button" class="btn" data-c>Annuler</button><button class="btn ${danger ? 'd' : 'p'}" type="submit">${E(submitLabel)}</button></div></form>`, d => {
+    const f = $('form', d); $('[data-c]', d).onclick = closeModal;
+    const first = f.querySelector('input,select,textarea'); first && setTimeout(() => first.focus(), 30);
+    f.onsubmit = async (ev) => {
+      ev.preventDefault(); const btn = f.querySelector('[type=submit]'); btn.disabled = true; $('.err', f).textContent = '';
+      try { await submit(formData(f), f); closeModal(); } catch (e) { $('.err', f).textContent = e.message; btn.disabled = false; }
+    };
+  });
+}
+
+/* ---------- Thème ---------- */
+function applyTheme(th) { document.documentElement.dataset.theme = th; try { localStorage.setItem('theme', th); } catch { } const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = th === 'dark' ? '#070b1f' : '#0b1437'; }
+try { applyTheme(localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')); } catch { applyTheme('light'); }
+async function toggleTheme() { const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; applyTheme(n); if (S.me) { try { await patch('/auth/profile', { theme: n }); } catch { } } render(); }
+
+/* ---------- Session ---------- */
+async function loadMe() { try { S.me = await get('/auth/me'); S.csrf = S.me.csrf; if (S.me.user.theme) applyTheme(S.me.user.theme); } catch { S.me = null; } }
+
+/* ---------- Routage ---------- */
+const routes = [];
+const route = (re, fn, opts = {}) => routes.push({ re, fn, ...opts });
+async function render() {
+  const hash = location.hash.replace(/^#/, '') || '/';
+  if (!S.me) await loadMe();
+  const publicR = /^\/(login|register|forgot|reset|verify|plans)/.test(hash);
+  if (!S.me && !publicR) { location.hash = '#/login'; return; }
+  if (S.me?.user.platform_role === 'superadmin' && !hash.startsWith('/admin') && !publicR) { location.hash = '#/admin'; return; }
+  if (S.me && (hash === '/' || /^\/(login|register|forgot)/.test(hash))) { location.hash = S.me.user.platform_role === 'superadmin' ? '#/admin' : '#/dashboard'; return; }
+  for (const r of routes) {
+    const m = hash.match(r.re); if (!m) continue;
+    if (r.admin && S.me?.user.platform_role !== 'superadmin') { location.hash = '#/dashboard'; return; }
+    try { await r.fn(m, hash); } catch (e) { if (!S.me) return; shell(`<div class="empty"><h3>Une erreur est survenue</h3><p>${E(e.message)}</p></div>`, hash); }
+    window.scrollTo(0, 0); return;
+  }
+  location.hash = '#/dashboard';
+}
+window.addEventListener('hashchange', () => { closeModal(); render(); });
+
+/* ---------- Coque (navigation) ---------- */
+function navItems() {
+  const m = S.me, items = [];
+  if (m.user.platform_role === 'superadmin') return [['/admin', 'Administration', 'shield']];
+  items.push(['/dashboard', t('home'), 'home'], ['/customers', t('customers'), 'users'], ['/debts', t('debts'), 'file'], ['/reminders', t('reminders'), 'clock']);
+  return items;
+}
+function moreItems() {
+  const m = S.me, out = [['/inbox', t('inbox'), 'bell'], ['/billing', t('billing'), 'card']];
+  if (isOwner()) out.push(['/settings', t('settings'), 'cog']);
+  if (isOwner() && has('employees')) out.push(['/team', t('team'), 'users']);
+  return out;
+}
+let unread = 0;
+async function shell(content, hash, title) {
+  const m = S.me, admin = m.user.platform_role === 'superadmin';
+  if (!admin) { try { unread = (await get('/inbox')).unread; } catch { } }
+  const base = hash.split('?')[0]; const cur = (p) => base === p || base.startsWith(p + '/') ? ' aria-current="page"' : '';
+  const main = navItems(), more = admin ? [] : moreItems();
+  const link = ([p, l, i]) => `<a href="#${p}"${cur(p)}>${ic(i)}<span>${E(l)}</span>${p === '/inbox' && unread ? `<span class="badge" aria-label="${unread} non lues">${unread}</span>` : ''}</a>`;
+  app.innerHTML = `<div class="shell"><aside class="side"><div class="brand"><span class="logo">${ic('check')}</span>Créances</div>
+    <nav class="nav" aria-label="Navigation principale">${[...main, ...more].map(link).join('')}</nav><div class="sp"></div>
+    <div class="card" style="padding:12px"><div class="sm" style="font-weight:650">${E(m.workspace.name)}</div><div class="sm muted">${E(m.user.full_name)}</div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="th" aria-label="Changer de thème">${ic(document.documentElement.dataset.theme === 'dark' ? 'sun' : 'moon')}</button><button class="btn sm" id="lo">${ic('out')} ${t('logout')}</button></div></div></aside>
+    <main class="main" id="content"><div class="wrap">${content}</div></main>
+    <nav class="bottom" aria-label="Navigation mobile">${main.map(link).join('')}${admin ? '' : `<a href="#/more"${cur('/more')}>${ic('menu')}<span>${t('more')}</span></a>`}</nav></div>`;
+  $('#th').onclick = toggleTheme; $('#lo').onclick = logout;
+  if (title) document.title = title + ' — Créances';
+}
+async function logout() { try { await post('/auth/logout'); } catch { } S.me = null; location.hash = '#/login'; }
+
+/* ---------- Pages publiques ---------- */
+function authPage(inner) { app.innerHTML = `<div class="authwrap"><div class="authcard"><div class="brand"><span class="logo">${ic('check')}</span>Créances</div><p class="muted" style="text-align:center;margin-bottom:16px">Suivez vos dettes, relancez vos clients automatiquement.</p><div class="card">${inner}</div><p class="muted sm" style="text-align:center;margin-top:14px"><a href="#/plans">Voir les formules</a> · <a href="#" id="th">Thème</a></p></div></div>`; $('#th').onclick = (e) => { e.preventDefault(); applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); }; }
+function bindForm(sel, fn) { const f = $(sel); f.onsubmit = async (e) => { e.preventDefault(); const b = f.querySelector('[type=submit]'); b.disabled = true; $('.err', f).textContent = ''; try { await fn(formData(f), f); } catch (er) { $('.err', f).textContent = er.message; b.disabled = false; } }; }
+
+route(/^\/login$/, () => {
+  authPage(`<h1>Connexion</h1><form id="f" novalidate style="margin-top:14px"><div class="field"><label for="e">Adresse e-mail</label><input id="e" name="email" type="email" autocomplete="username" required></div>
+  <div class="field"><label for="p">Mot de passe</label><input id="p" name="password" type="password" autocomplete="current-password" required></div><div class="err" role="alert"></div>
+  <button class="btn p" style="width:100%" type="submit">Se connecter</button></form><p class="sm" style="margin-top:14px;display:flex;justify-content:space-between"><a href="#/forgot">Mot de passe oublié ?</a><a href="#/register">Créer un compte</a></p>`);
+  bindForm('#f', async (d) => { await post('/auth/login', d); await loadMe(); location.hash = '#/dashboard'; });
+});
+route(/^\/register$/, () => {
+  authPage(`<h1>Créer un compte</h1><form id="f" novalidate style="margin-top:14px"><div class="field"><label for="b">Nom de l'entreprise ou de la boutique</label><input id="b" name="business_name" required></div>
+  <div class="field"><label for="n">Votre nom</label><input id="n" name="full_name" autocomplete="name" required></div><div class="field"><label for="e">Adresse e-mail</label><input id="e" name="email" type="email" autocomplete="username" required></div>
+  <div class="field"><label for="p">Mot de passe</label><input id="p" name="password" type="password" autocomplete="new-password" required><div class="hint">10 caractères minimum, avec lettres et chiffres.</div></div><div class="err" role="alert"></div>
+  <button class="btn p" style="width:100%" type="submit">Créer mon compte</button></form><p class="sm" style="margin-top:14px">Déjà inscrit ? <a href="#/login">Se connecter</a></p>`);
+  bindForm('#f', async (d) => { await post('/auth/register', d); await loadMe(); location.hash = '#/dashboard'; });
+});
+route(/^\/forgot$/, () => {
+  authPage(`<h1>Mot de passe oublié</h1><form id="f" novalidate style="margin-top:14px"><div class="field"><label for="e">Adresse e-mail</label><input id="e" name="email" type="email" required></div><div class="err" role="alert"></div><button class="btn p" style="width:100%" type="submit">Envoyer le lien</button></form><p class="sm" style="margin-top:14px"><a href="#/login">Retour</a></p>`);
+  bindForm('#f', async (d, f) => { const r = await post('/auth/forgot-password', d); f.innerHTML = `<p>${E(r.message)}</p>`; });
+});
+route(/^\/reset\/(.+)$/, (m) => {
+  authPage(`<h1>Nouveau mot de passe</h1><form id="f" novalidate style="margin-top:14px"><div class="field"><label for="p">Nouveau mot de passe</label><input id="p" name="password" type="password" autocomplete="new-password" required><div class="hint">10 caractères minimum, avec lettres et chiffres.</div></div><div class="err" role="alert"></div><button class="btn p" style="width:100%" type="submit">Enregistrer</button></form>`);
+  bindForm('#f', async (d) => { await post('/auth/reset-password', { token: m[1], password: d.password }); toast('Mot de passe modifié. Connectez-vous.'); location.hash = '#/login'; });
+});
+route(/^\/verify\/(.+)$/, async (m) => {
+  let msg; try { await post('/auth/verify-email', { token: m[1] }); msg = 'Adresse e-mail confirmée. Vous pouvez vous connecter.'; } catch (e) { msg = e.message; }
+  authPage(`<h1>Confirmation</h1><p style="margin:12px 0">${E(msg)}</p><a class="btn p" href="#/login">Connexion</a>`);
+});
+
+/* ---------- Formules ---------- */
+const FEAT = { clients: 'Gestion des clients', debts: 'Gestion des dettes', reminders: 'Rappels automatiques programmables', history: 'Historique des remboursements', partial_payments: 'Paiements partiels', dashboard_basic: 'Tableau de bord', inbox: 'Notifications internes', overdue_followups: 'Relances après échéance', pdf_receipts: 'Reçus PDF', excel_export: 'Export Excel', monthly_stats: 'Statistiques mensuelles', financial_reports: 'Rapports financiers', full_history: 'Historique complet', priority_support: 'Support prioritaire', multi_shop: 'Multi-boutiques', employees: 'Comptes employés', roles: 'Rôles et permissions', activity_log: 'Suivi des activités', dashboard_advanced: 'Tableau de bord avancé', detailed_reports: 'Rapports détaillés', backups: 'Sauvegardes avancées' };
+const lim = (n) => n == null ? 'illimités' : n;
+function planCards(plans, { cur, period, action }) {
+  return `<div class="grid g3">${plans.map(p => {
+    const first = plans[plans.indexOf(p) - 1]; const own = p.features.filter(f => !first || !first.features.includes(f));
+    return `<div class="card plan ${cur === p.code ? 'cur' : ''}"><h2>${E(p.name)}</h2><div class="price">${new Intl.NumberFormat('fr-FR').format(period === 'yearly' ? p.price_yearly : p.price_monthly).replace(/[  ]/g, ' ')} <span class="sm muted" style="font-weight:500">FCFA / ${period === 'yearly' ? 'an' : 'mois'}</span></div>
+    <div class="sm"><b>${lim(p.max_customers)}</b> clients · <b>${lim(p.max_active_debts)}</b> dettes actives</div>
+    <ul>${first ? `<li>Tout ${E(first.name)}, plus :</li>` : ''}${own.filter(f => !['clients', 'debts', 'history'].includes(f) || !first).map(f => `<li>${E(FEAT[f] || f)}</li>`).join('')}</ul>
+    <div class="sp"></div>${action ? action(p) : ''}</div>`;
+  }).join('')}</div>`;
+}
+route(/^\/plans$/, async () => {
+  const plans = await (await fetch('/api/public/plans')).json(); let period = 'monthly';
+  const draw = () => {
+    app.innerHTML = `<div class="wrap" style="padding:20px 16px"><div class="top"><a class="btn sm" href="#/login">${ic('back')} Retour</a><h1>Comparer les formules</h1></div>
+    <div class="seg" role="group" aria-label="Période"><button aria-pressed="${period === 'monthly'}" data-p="monthly">Mensuel</button><button aria-pressed="${period === 'yearly'}" data-p="yearly">Annuel</button></div><div style="height:14px"></div>
+    ${planCards(plans, { period, action: () => `<a class="btn p" href="#/register">Commencer</a>` })}<p class="muted sm" style="margin-top:14px">Essai gratuit de 7 jours de la formule Pro, sans prélèvement automatique. Les SMS et WhatsApp fonctionnent avec des crédits prépayés.</p></div>`;
+    app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { period = b.dataset.p; draw(); });
+  }; draw();
+});
+
+/* ---------- Tableau de bord ---------- */
+function barChart(series, cur) {
+  const W = 560, H = 190, pad = 28, n = series.months.length, d = series.byCurrency[cur];
+  if (!d) return '<p class="muted sm">Pas encore de données pour cette devise.</p>';
+  const max = Math.max(1, ...d.created, ...d.repaid), bw = (W - pad) / n;
+  const bars = series.months.map((mo, i) => { const x = pad + i * bw, h1 = d.created[i] / max * (H - 40), h2 = d.repaid[i] / max * (H - 40);
+    return `<rect x="${x + bw * .12}" y="${H - 22 - h1}" width="${bw * .36}" height="${h1}" rx="3" fill="var(--c2)"><title>${mo} · créances ${money(d.created[i], cur)}</title></rect><rect x="${x + bw * .5}" y="${H - 22 - h2}" width="${bw * .36}" height="${h2}" rx="3" fill="var(--c1)"><title>${mo} · remboursé ${money(d.repaid[i], cur)}</title></rect>${i % 2 === 0 || n < 8 ? `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${mo.slice(5)}/${mo.slice(2, 4)}</text>` : ''}`; }).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Créances et remboursements par mois"><line x1="${pad}" x2="${W}" y1="${H - 22}" y2="${H - 22}" stroke="var(--border)"/>${bars}</svg><div class="legend"><span><i style="background:var(--c2)"></i>Créances créées</span><span><i style="background:var(--c1)"></i>Remboursements</span></div>`;
+}
+function donut(split) {
+  const lab = { pending: 'En attente', partial: 'Partielles', paid: 'Payées' }, col = { pending: 'var(--c3)', partial: 'var(--c2)', paid: 'var(--c1)' };
+  const tot = split.reduce((a, s) => a + s.n, 0); if (!tot) return '<p class="muted sm">Aucune dette enregistrée.</p>';
+  let off = 0; const R = 42, C = 2 * Math.PI * R;
+  const arcs = split.map(s => { const len = s.n / tot * C; const el = `<circle r="${R}" cx="60" cy="60" fill="none" stroke="${col[s.status]}" stroke-width="16" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`; off += len; return el; }).join('');
+  return `<div class="row"><svg viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Répartition des dettes">${arcs}<text x="60" y="64" text-anchor="middle" style="font-size:18px;font-weight:700;fill:var(--text)">${tot}</text></svg><div>${split.map(s => `<div class="sm"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${col[s.status]};margin-right:6px"></i>${lab[s.status]} : <b>${s.n}</b></div>`).join('')}</div></div>`;
+}
+route(/^\/dashboard(?:\?.*)?$/, async (_m, hash) => {
+  const q = new URLSearchParams(location.hash.split('?')[1] || ''); const range = q.get('range') || 'month';
+  await shell('<div class="grid g4"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>', hash, t('dashboard'));
+  const qs = `range=${range}${range === 'custom' ? `&from=${q.get('from') || ''}&to=${q.get('to') || ''}` : ''}`;
+  const d = await get('/dashboard?' + qs); const sub = S.me.subscription;
+  const curs = d.currencies.length ? d.currencies : [{ currency: d.defaultCurrency, receivables_minor: 0, recovered_minor: 0, remaining_minor: 0, overdue_count: 0, overdue_minor: 0, active_count: 0, upcoming_minor: 0, recovery_rate: 0 }];
+  let banner = '';
+  if (!sub.active) banner = `<div class="banner warn">${ic('clock')}<div class="sp"><b>${sub.expiresAt ? 'Votre abonnement est expiré.' : "Aucun abonnement actif."}</b><div class="sm">Vous pouvez consulter vos données, mais pas en ajouter ni envoyer de rappels.</div></div>${!sub.trialUsed ? `<button class="btn p" id="trial">Essayer Pro 7 jours gratuitement</button>` : ''}<a class="btn" href="#/billing">Voir les formules</a></div>`;
+  else if (sub.status === 'trial') banner = `<div class="banner">${ic('clock')}<div class="sp"><b>Essai gratuit Pro</b> jusqu'au ${fdate(sub.expiresAt)}. Aucun prélèvement automatique.</div><a class="btn" href="#/billing">S'abonner</a></div>`;
+  if (!S.me.channels.sms && !S.me.channels.whatsapp) banner += `<div class="banner warn">${ic('bell')}<div class="sp"><b>Envoi de SMS/WhatsApp non activé sur la plateforme.</b><div class="sm">Les rappels seront enregistrés mais ne partiront pas tant qu'un fournisseur n'est pas configuré par l'administrateur.</div></div></div>`;
+  const first = S.me.user.full_name.split(' ')[0], rate = curs[0].recovery_rate;
+  const hero = `<section class="hero" aria-label="Résumé"><div class="hello">Bonjour, ${E(first)}</div><div class="hero-l">Restant à récupérer</div><div class="hero-v">${curs.map(c => money(c.remaining_minor, c.currency)).join(' · ')}</div><div class="chips"><span>${d.activeDebts} dette(s) active(s)</span><span>${d.overdueCount} en retard</span><span>Taux de remboursement ${rate} %</span></div></section>`;
+  const rangeBtn = [['day', 'Jour'], ['week', 'Semaine'], ['month', 'Mois'], ['year', 'Année'], ['all', 'Tout'], ['custom', 'Période']].map(([k, l]) => `<button aria-pressed="${range === k}" data-r="${k}">${l}</button>`).join('');
+  await shell(`<div class="top"><h1>${t('dashboard')}</h1>${canManage() ? '' : ''}<button class="btn p" id="nd">${ic('plus')} Nouvelle dette</button></div>${hero}${banner}
+  <div class="tabs" role="group" aria-label="Période">${rangeBtn}</div>
+  ${range === 'custom' ? `<form id="cr" class="row" style="margin-bottom:12px"><input type="date" name="from" value="${E(q.get('from') || d.period.from)}" aria-label="Du" style="max-width:170px"><input type="date" name="to" value="${E(q.get('to') || d.period.to)}" aria-label="Au" style="max-width:170px"><button class="btn" type="submit">Appliquer</button></form>` : ''}
+  <p class="muted sm" style="margin-bottom:10px">Période : ${fdate(d.period.from)} → ${fdate(d.period.to)}${d.currencies.length > 1 ? ' · les devises ne sont jamais additionnées entre elles.' : ''}</p>
+  <div class="grid g4 kpi" style="margin-bottom:14px"><div class="card stat"><div class="l">Clients</div><div class="v">${d.customers}</div></div><div class="card stat"><div class="l">Dettes actives</div><div class="v">${d.activeDebts}</div></div><div class="card stat"><div class="l">Dettes en retard</div><div class="v" style="color:${d.overdueCount ? 'var(--bad)' : 'inherit'}">${d.overdueCount}</div></div><div class="card stat"><div class="l">Statuts</div><div class="sm" style="margin-top:6px">${d.statusSplit.map(s => `${ST[s.status][0]} : <b>${s.n}</b>`).join('<br>') || '—'}</div></div></div>
+  ${curs.map(c => `<div class="card" style="margin-bottom:14px"><div class="row"><h2>${c.currency === 'XAF' ? 'FCFA (XAF)' : c.currency === 'XOF' ? 'FCFA (XOF)' : c.currency}</h2><div class="sp"></div><span class="pill ${c.recovery_rate >= 70 ? 'ok' : c.recovery_rate >= 40 ? 'warn' : ''}">Taux de remboursement ${c.recovery_rate} %</span></div>
+  <div class="grid g4" style="margin-top:12px"><div class="stat"><div class="l">Créances de la période</div><div class="v">${money(c.receivables_minor, c.currency)}</div></div><div class="stat"><div class="l">Récupéré sur la période</div><div class="v" style="color:var(--ok)">${money(c.recovered_minor, c.currency)}</div></div><div class="stat"><div class="l">Restant à récupérer</div><div class="v">${money(c.remaining_minor, c.currency)}</div><div class="s">${c.active_count} dette(s) active(s)</div></div><div class="stat"><div class="l">En retard</div><div class="v" style="color:${c.overdue_minor ? 'var(--bad)' : 'inherit'}">${money(c.overdue_minor, c.currency)}</div><div class="s">Attendu sous 7 jours : ${money(c.upcoming_minor, c.currency)}</div></div></div>
+  <div class="bar" style="margin-top:12px" role="progressbar" aria-valuenow="${c.recovery_rate}" aria-valuemin="0" aria-valuemax="100"><i style="width:${c.recovery_rate}%"></i></div></div>`).join('')}
+  <div class="split"><div class="card"><h2 style="margin-bottom:10px">Évolution sur 12 mois</h2>${d.series ? curs.map(c => `${curs.length > 1 ? `<div class="sm muted" style="margin-top:8px">${c.currency}</div>` : ''}${barChart(d.series, c.currency)}`).join('') : `<p class="muted">Les statistiques mensuelles sont disponibles à partir de la formule Pro. <a href="#/billing">Voir les formules</a></p>`}</div>
+  <div class="card"><h2 style="margin-bottom:10px">Payées / impayées</h2>${donut(d.statusSplit)}</div></div>
+  <div class="split" style="margin-top:14px"><div class="card"><h2>Prochaines échéances</h2><div class="list">${d.upcoming.length ? d.upcoming.map(u => `<a class="it" href="#/debts/${u.public_id}" style="color:inherit;text-decoration:none"><div class="main2"><div class="t">${E(u.full_name)}</div><div class="sm muted">${fdate(u.due_date)} · ${u.public_id}</div></div><div class="right"><div style="font-weight:650">${money(u.remaining_minor, u.currency)}</div>${u.overdue ? '<span class="pill bad">En retard</span>' : ''}</div></a>`).join('') : '<div class="empty">Aucune échéance à venir.</div>'}</div></div>
+  <div class="card"><h2>Dernières opérations</h2><div class="list">${d.recentOps.length ? d.recentOps.map(o => `<a class="it" href="#/debts/${o.public_id}" style="color:inherit;text-decoration:none"><div class="main2"><div class="t">${E(({ created: 'Dette créée', updated: 'Dette modifiée', payment: 'Remboursement', payment_voided: 'Paiement annulé', cancelled: 'Dette annulée', archived: 'Dette archivée', reminders_paused: 'Rappels suspendus', reminders_resumed: 'Rappels repris', unarchived: 'Dette restaurée' })[o.action] || o.action)}</div><div class="sm muted">${E(o.full_name)} · ${fdt(o.at)}</div></div></a>`).join('') : '<div class="empty">Aucune opération pour le moment.</div>'}</div></div></div>`, hash, t('dashboard'));
+  $('#nd').onclick = () => debtForm();
+  const tr = $('#trial'); if (tr) tr.onclick = async () => { try { await post('/billing/trial'); await loadMe(); toast('Essai Pro activé pour 7 jours.'); render(); } catch (e) { toast(e.message, true); } };
+  app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { location.hash = `#/dashboard?range=${b.dataset.r}`; });
+  const cr = $('#cr'); if (cr) cr.onsubmit = (e) => { e.preventDefault(); const f = formData(cr); location.hash = `#/dashboard?range=custom&from=${f.from}&to=${f.to}`; };
+  if (!S.me.user.onboarded) onboarding();
+});
+function onboarding() {
+  const steps = [['Bienvenue sur Créances', 'Enregistrez ce que vos clients vous doivent, et laissez le système les relancer poliment à votre place, par SMS ou WhatsApp.'], ['1. Ajoutez un client', "Un nom et un numéro de téléphone suffisent. Votre client n'a rien à installer ni à créer."], ['2. Créez une dette', "Indiquez le montant, la date de remboursement et choisissez les rappels : par exemple 2 jours avant, 1 jour avant et le jour même."], ['3. Suivez les remboursements', 'Enregistrez les paiements, même partiels. Les rappels s\'arrêtent d\'eux-mêmes quand la dette est soldée.']];
+  let i = 0; const draw = () => { modal(`<h2>${E(steps[i][0])}</h2><p>${E(steps[i][1])}</p><div class="actions"><button class="btn" data-s>${i === steps.length - 1 ? 'Fermer' : 'Passer'}</button><button class="btn p" data-n>${i === steps.length - 1 ? 'Commencer' : 'Suivant'}</button></div>`, d => { $('[data-s]', d).onclick = done; $('[data-n]', d).onclick = () => { if (i === steps.length - 1) done(); else { i++; draw(); } }; }); };
+  const done = async () => { closeModal(); try { await patch('/auth/profile', { onboarded: true }); S.me.user.onboarded = true; } catch { } };
+  draw(); dlg.addEventListener('close', done, { once: true });
+}
+
+/* ---------- Clients ---------- */
+function balances(c) { return c.balances.length ? c.balances.map(b => money(b.remaining, b.currency)).join(' · ') : '<span class="muted">Aucun solde</span>'; }
+route(/^\/customers$/, async (_m, hash) => {
+  let q = '', archived = false;
+  const draw = async () => {
+    const list = await get(`/customers?q=${encodeURIComponent(q)}&archived=${archived ? 1 : 0}`);
+    $('#cl').innerHTML = list.length ? `<div class="tablewrap"><table><thead><tr><th>Nom</th><th>Téléphone</th><th class="right">Solde dû</th></tr></thead><tbody>${list.map(c => `<tr class="click" data-id="${c.id}" tabindex="0"><td><b>${E(c.full_name)}</b></td><td class="nowrap">${E(c.phone)}</td><td class="right">${balances(c)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="card empty">${ic('users')}<h3>${q ? 'Aucun résultat' : archived ? 'Aucun client archivé' : 'Aucun client pour le moment'}</h3><p>${q ? 'Essayez un autre nom ou numéro.' : 'Ajoutez votre premier client pour enregistrer une dette.'}</p>${!q && !archived ? '<div style="margin-top:12px"><button class="btn p" data-add>Ajouter un client</button></div>' : ''}</div>`;
+    app.querySelectorAll('tr.click').forEach(r => { const go = () => location.hash = '#/customers/' + r.dataset.id; r.onclick = go; r.onkeydown = (e) => e.key === 'Enter' && go(); });
+    const a = $('[data-add]'); if (a) a.onclick = () => customerForm();
+  };
+  const u = S.me.subscription;
+  await shell(`<div class="top"><h1>${t('customers')}</h1><button class="btn p" id="add">${ic('plus')} Ajouter</button></div>
+  ${u.plan?.maxCustomers != null ? `<p class="muted sm" style="margin-bottom:10px">${u.customers} / ${u.plan.maxCustomers} clients (formule ${E(u.plan.name)})</p>` : ''}
+  <div class="row" style="margin-bottom:12px"><input id="q" type="search" placeholder="Rechercher un nom ou un numéro" aria-label="Rechercher un client" style="flex:1;min-width:200px"><div class="seg" role="group"><button aria-pressed="true" data-a="0">Actifs</button><button aria-pressed="false" data-a="1">Archivés</button></div></div><div id="cl"></div>`, hash, t('customers'));
+  $('#add').onclick = () => customerForm();
+  let tm; $('#q').oninput = (e) => { clearTimeout(tm); tm = setTimeout(() => { q = e.target.value; draw(); }, 250); };
+  app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { archived = b.dataset.a === '1'; app.querySelectorAll('[data-a]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+  await draw();
+});
+function customerForm(c, after) {
+  formModal(c ? 'Modifier le client' : 'Nouveau client', `<div class="formgrid"><div class="field full"><label for="n">Nom complet</label><input id="n" name="full_name" value="${E(c?.full_name)}" required></div>
+  <div class="field"><label for="p">Téléphone</label><input id="p" name="phone" type="tel" inputmode="tel" value="${E(c?.phone)}" placeholder="+241 06 12 34 56" required><div class="hint">Format international. Sans indicatif, +241 (Gabon) est utilisé.</div></div>
+  <div class="field"><label for="e">E-mail (facultatif)</label><input id="e" name="email" type="email" value="${E(c?.email)}"></div><div class="field full"><label for="a">Adresse (facultatif)</label><input id="a" name="address" value="${E(c?.address)}"></div>
+  <div class="field full"><label for="o">Notes privées</label><textarea id="o" name="notes">${E(c?.notes)}</textarea></div>
+  <div class="field full chk"><input type="checkbox" id="cn" name="consent" ${c && !c.consent_notifications ? '' : 'checked'}><label for="cn">Le client accepte de recevoir des rappels par SMS / WhatsApp</label></div></div>`,
+    'Enregistrer', async (d) => {
+      const body = { full_name: d.full_name, phone: d.phone, email: d.email || null, address: d.address || null, notes: d.notes || null, consent_notifications: d.consent === 'on' };
+      const r = c ? await patch('/customers/' + c.id, body) : await post('/customers', body); toast(c ? 'Client modifié.' : 'Client ajouté.');
+      if (after) after(r); else location.hash = '#/customers/' + r.id;
+    });
+}
+route(/^\/customers\/(\d+)$/, async (m, hash) => {
+  const c = await get('/customers/' + m[1]);
+  await shell(`<div class="top"><a class="btn sm" href="#/customers" aria-label="Retour">${ic('back')}</a><h1>${E(c.full_name)}</h1>${c.archived_at ? '<span class="pill">Archivé</span>' : ''}</div>
+  <div class="split"><div class="card"><div class="row"><h2>Informations</h2><div class="sp"></div>${canManage() ? `<button class="btn sm" id="ed">Modifier</button><button class="btn sm ${c.archived_at ? '' : 'd'}" id="ar">${c.archived_at ? 'Restaurer' : 'Archiver'}</button>` : ''}</div>
+  <dl style="margin:12px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px"><dt class="muted">Téléphone</dt><dd style="margin:0">${E(c.phone)}</dd><dt class="muted">E-mail</dt><dd style="margin:0">${E(c.email) || '—'}</dd><dt class="muted">Adresse</dt><dd style="margin:0">${E(c.address) || '—'}</dd><dt class="muted">Enregistré le</dt><dd style="margin:0">${fdate(c.created_at)}</dd><dt class="muted">Rappels</dt><dd style="margin:0">${c.consent_notifications ? 'Autorisés' : 'Non autorisés'}</dd><dt class="muted">Notes</dt><dd style="margin:0;white-space:pre-wrap">${E(c.notes) || '—'}</dd></dl></div>
+  <div class="card stat"><div class="l">Solde total restant dû</div><div class="v" style="font-size:1.2rem">${balances(c)}</div>${c.archived_at ? '' : '<div style="margin-top:12px"><button class="btn p" id="nd">' + ic('plus') + ' Nouvelle dette</button></div>'}</div></div>
+  <h2 style="margin:20px 0 10px">Dettes</h2>${debtTable(c.debts)}<h2 style="margin:20px 0 10px">Historique des remboursements</h2>${c.payments.length ? `<div class="tablewrap"><table><thead><tr><th>Date</th><th>Dette</th><th>Mode</th><th class="right">Montant</th></tr></thead><tbody>${c.payments.map(p => `<tr><td>${fdate(p.paid_at)}</td><td><a href="#/debts/${p.public_id}">${p.public_id}</a></td><td>${METHODS[p.method]}${p.voided_at ? ' <span class="pill bad">Annulé</span>' : ''}</td><td class="right">${money(p.amount_minor, p.currency)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="card empty">Aucun remboursement enregistré.</div>'}`, hash, c.full_name);
+  bindDebtRows(); const ed = $('#ed'); if (ed) ed.onclick = () => customerForm(c, () => render());
+  const nd = $('#nd'); if (nd) nd.onclick = () => debtForm(c.id);
+  const ar = $('#ar'); if (ar) ar.onclick = async () => { if (!c.archived_at && !await confirmBox('Archiver ce client ?', "Ses rappels en attente seront annulés. Son historique financier est conservé.", 'Archiver', true)) return; try { await post(`/customers/${c.id}/archive`, { archive: !c.archived_at }); toast(c.archived_at ? 'Client restauré.' : 'Client archivé.'); render(); } catch (e) { toast(e.message, true); } };
+});
+
+/* ---------- Dettes ---------- */
+function debtTable(list) {
+  if (!list.length) return `<div class="card empty">${ic('file')}<h3>Aucune dette</h3><p>Les dettes enregistrées apparaîtront ici.</p></div>`;
+  return `<div class="tablewrap"><table><thead><tr><th>Référence</th>${list[0].customer_name ? '<th>Client</th>' : ''}<th>Échéance</th><th>Statut</th><th class="right">Montant</th><th class="right">Restant</th></tr></thead><tbody>${list.map(d => `<tr class="click" data-d="${d.public_id}" tabindex="0"><td class="nowrap">${d.public_id}</td>${d.customer_name ? `<td><b>${E(d.customer_name)}</b></td>` : ''}<td class="nowrap">${fdate(d.due_date)}</td><td>${pill(d.display_status)}</td><td class="right nowrap">${money(d.amount_minor, d.currency)}</td><td class="right nowrap"><b>${money(d.remaining_minor, d.currency)}</b></td></tr>`).join('')}</tbody></table></div>`;
+}
+function bindDebtRows() { app.querySelectorAll('tr[data-d]').forEach(r => { const go = () => location.hash = '#/debts/' + r.dataset.d; r.onclick = go; r.onkeydown = (e) => e.key === 'Enter' && go(); }); }
+route(/^\/debts$/, async (_m, hash) => {
+  let f = { status: '', q: '', sort: 'due_date', dir: 'asc', archived: false };
+  const draw = async () => { const l = await get(`/debts?status=${f.status}&q=${encodeURIComponent(f.q)}&sort=${f.sort}&dir=${f.dir}&archived=${f.archived ? 1 : 0}`); $('#dl').innerHTML = debtTable(l); bindDebtRows(); };
+  const u = S.me.subscription;
+  await shell(`<div class="top"><h1>${t('debts')}</h1><button class="btn p" id="add">${ic('plus')} Nouvelle dette</button></div>${u.plan?.maxActiveDebts != null ? `<p class="muted sm" style="margin-bottom:10px">${u.activeDebts} / ${u.plan.maxActiveDebts} dettes actives (formule ${E(u.plan.name)})</p>` : ''}
+  <div class="tabs" role="group" aria-label="Filtrer par statut">${[['', 'Toutes'], ['pending', 'En attente'], ['partial', 'Partielles'], ['overdue', 'En retard'], ['paid', 'Payées'], ['cancelled', 'Annulées']].map(([k, l]) => `<button aria-pressed="${f.status === k}" data-s="${k}">${l}</button>`).join('')}</div>
+  <div class="row" style="margin-bottom:12px"><input id="q" type="search" placeholder="Rechercher client, motif, référence" aria-label="Rechercher" style="flex:1;min-width:200px"><select id="so" aria-label="Trier" style="width:auto"><option value="due_date|asc">Échéance ↑</option><option value="due_date|desc">Échéance ↓</option><option value="amount|desc">Montant ↓</option><option value="amount|asc">Montant ↑</option><option value="created|desc">Plus récentes</option><option value="status|asc">Statut</option></select>
+  <label class="chk" style="margin:0"><input type="checkbox" id="ar"> Archivées</label></div><div id="dl"><div class="skeleton"></div></div>`, hash, t('debts'));
+  $('#add').onclick = () => debtForm();
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { f.status = b.dataset.s; app.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+  let tm; $('#q').oninput = (e) => { clearTimeout(tm); tm = setTimeout(() => { f.q = e.target.value; draw(); }, 250); };
+  $('#so').onchange = (e) => { [f.sort, f.dir] = e.target.value.split('|'); draw(); }; $('#ar').onchange = (e) => { f.archived = e.target.checked; draw(); };
+  await draw();
+});
+async function debtForm(customerId, d) {
+  const customers = await get('/customers'); const ws = S.me.workspace; const post7 = has('overdue_followups');
+  if (!d && !customers.length) { toast("Ajoutez d'abord un client.", true); return customerForm(null, (c) => debtForm(c.id)); }
+  const rules = d ? d.rules : [{ offset_days: -2, send_time: ws.default_reminder_time, channel: ws.notify_channel === 'none' ? 'sms' : ws.notify_channel }, { offset_days: -1, send_time: ws.default_reminder_time, channel: ws.notify_channel === 'none' ? 'sms' : ws.notify_channel }, { offset_days: 0, send_time: ws.default_reminder_time, channel: ws.notify_channel === 'none' ? 'sms' : ws.notify_channel }];
+  const sel = (o) => rules.some(r => r.offset_days === o);
+  const dm = d ? '' : '';
+  formModal(d ? 'Modifier la dette ' + d.public_id : 'Nouvelle dette', `<div class="formgrid">
+  ${d ? '' : `<div class="field full"><label for="c">Client</label><select id="c" name="customer_id" required><option value="">Choisir un client…</option>${customers.map(c => `<option value="${c.id}" ${c.id === customerId ? 'selected' : ''}>${E(c.full_name)} — ${E(c.phone)}</option>`).join('')}</select></div>`}
+  <div class="field"><label for="am">Montant</label><input id="am" name="amount" inputmode="decimal" value="${d ? d.amount_minor / 10 ** DEC[d.currency] : ''}" required></div>
+  <div class="field"><label for="cu">Devise</label><select id="cu" name="currency" ${d ? 'disabled' : ''}>${['XAF', 'XOF', 'EUR', 'USD'].map(c => `<option value="${c}" ${(d ? d.currency : ws.default_currency) === c ? 'selected' : ''}>${c === 'XAF' ? 'FCFA (XAF)' : c === 'XOF' ? 'FCFA (XOF)' : c}</option>`).join('')}</select></div>
+  ${d ? '' : `<div class="field"><label for="cd">Date de création</label><input id="cd" name="created_date" type="date" value="${today()}"></div>`}
+  <div class="field"><label for="dd">Date limite de remboursement</label><input id="dd" name="due_date" type="date" value="${d ? d.due_date : ''}" required></div>
+  <div class="field"><label for="ca">Catégorie</label><select id="ca" name="category">${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${(d?.category || 'other') === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
+  <div class="field"><label for="ds">Motif / description</label><input id="ds" name="description" value="${E(d?.description)}"></div>
+  <div class="field full"><label for="no">Notes privées</label><textarea id="no" name="notes">${E(d?.notes)}</textarea></div>
+  <div class="field full"><label>Rappels automatiques au client</label><div class="hint" style="margin-bottom:6px">Envoyés par le serveur à l'heure choisie, même si vous êtes déconnecté. Annulés dès que la dette est soldée.</div>
+  ${OFFS.map(([o, l]) => { const locked = o > 0 && !post7; return `<div class="chk"><input type="checkbox" id="r${o}" name="off" value="${o}" ${sel(o) ? 'checked' : ''} ${locked ? 'disabled' : ''}><label for="r${o}">${l}${locked ? ' <span class="pill">Pro</span>' : ''}</label></div>`; }).join('')}</div>
+  <div class="field"><label for="tm">Heure d'envoi</label><input id="tm" name="send_time" type="time" value="${rules[0]?.send_time || ws.default_reminder_time}" required></div>
+  <div class="field"><label for="ch">Canal</label><select id="ch" name="channel"><option value="sms" ${(rules[0]?.channel || ws.notify_channel) === 'sms' ? 'selected' : ''}>SMS${S.me.channels.sms ? '' : ' (non activé)'}</option><option value="whatsapp" ${(rules[0]?.channel || ws.notify_channel) === 'whatsapp' ? 'selected' : ''}>WhatsApp${S.me.channels.whatsapp ? '' : ' (non activé)'}</option></select></div></div>`,
+    'Enregistrer', async (x, f) => {
+      const offs = [...f.querySelectorAll('[name=off]:checked')].map(i => Number(i.value));
+      const reminders = offs.map(o => ({ offset_days: o, send_time: x.send_time, channel: x.channel }));
+      const body = { amount: x.amount, due_date: x.due_date, category: x.category, description: x.description || null, notes: x.notes || null, reminders };
+      const r = d ? await patch('/debts/' + d.public_id, body) : await post('/debts', { ...body, customer_id: Number(x.customer_id), currency: x.currency, created_date: x.created_date });
+      toast(d ? 'Dette modifiée.' : 'Dette créée.'); location.hash = '#/debts/' + r.public_id; if (d) render();
+    });
+}
+route(/^\/debts\/([\w-]+)$/, async (m, hash) => {
+  const d = await get('/debts/' + m[1]); const open = d.status === 'pending' || d.status === 'partial';
+  const pct = Math.round(d.paid_minor / d.amount_minor * 100);
+  await shell(`<div class="top"><a class="btn sm" href="#/debts" aria-label="Retour">${ic('back')}</a><h1>${d.public_id}</h1>${pill(d.display_status)}${d.archived_at ? '<span class="pill">Archivée</span>' : ''}${d.reminders_paused ? '<span class="pill warn">Rappels suspendus</span>' : ''}</div>
+  <div class="split"><div class="card"><div class="row"><div><div class="muted sm">Client</div><a href="#/customers/${d.customer.id}"><b>${E(d.customer.full_name)}</b></a><div class="sm muted">${E(d.customer.phone)}</div></div></div>
+  <div class="grid g3" style="margin:14px 0"><div class="stat"><div class="l">Montant initial</div><div class="v">${money(d.amount_minor, d.currency)}</div></div><div class="stat"><div class="l">Payé</div><div class="v" style="color:var(--ok)">${money(d.paid_minor, d.currency)}</div></div><div class="stat"><div class="l">Restant</div><div class="v">${money(d.remaining_minor, d.currency)}</div></div></div>
+  <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Avancement du remboursement"><i style="width:${pct}%"></i></div>
+  <dl style="margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px"><dt class="muted">Créée le</dt><dd style="margin:0">${fdate(d.created_date)}</dd><dt class="muted">Échéance</dt><dd style="margin:0">${fdate(d.due_date)}</dd><dt class="muted">Catégorie</dt><dd style="margin:0">${CATS[d.category]}</dd><dt class="muted">Motif</dt><dd style="margin:0">${E(d.description) || '—'}</dd><dt class="muted">Notes</dt><dd style="margin:0;white-space:pre-wrap">${E(d.notes) || '—'}</dd></dl></div>
+  <div class="card"><h2 style="margin-bottom:10px">Actions</h2><div class="stack">${open ? `<button class="btn p" style="width:100%" id="pay">${ic('plus')} Enregistrer un paiement</button>` : ''}
+  ${canManage() && open ? `<button class="btn" style="width:100%" id="ed">Modifier</button><button class="btn" style="width:100%" id="pa">${d.reminders_paused ? 'Reprendre les rappels' : 'Suspendre les rappels'}</button><button class="btn d" style="width:100%" id="ca">Annuler la dette</button>` : ''}
+  ${canManage() ? `<button class="btn" style="width:100%" id="arc">${d.archived_at ? 'Restaurer' : 'Archiver'}</button>` : ''}</div></div></div>
+  <h2 style="margin:20px 0 10px">Remboursements</h2>${d.payments.length ? `<div class="tablewrap"><table><thead><tr><th>Date</th><th>Mode</th><th>Transaction</th><th class="right">Montant</th><th></th></tr></thead><tbody>${d.payments.map(p => `<tr><td>${fdate(p.paid_at)}</td><td>${METHODS[p.method]}${p.reference ? `<div class="sm muted">${E(p.reference)}</div>` : ''}</td><td class="nowrap">${p.txn_id}${p.voided_at ? `<div><span class="pill bad">Annulé</span> <span class="sm muted">${E(p.void_reason)}</span></div>` : ''}</td><td class="right nowrap">${money(p.amount_minor, d.currency)}</td><td class="right nowrap">${p.voided_at ? '' : `${has('pdf_receipts') ? `<a class="btn sm" href="/api/payments/${p.id}/receipt.pdf" download>${ic('dl')} Reçu</a>` : `<span class="pill" title="Disponible à partir de la formule Pro">Reçu : Pro</span>`}${canManage() ? ` <button class="btn sm d" data-void="${p.id}">Annuler</button>` : ''}`}</td></tr>`).join('')}</tbody></table></div>` : '<div class="card empty">Aucun remboursement enregistré.</div>'}
+  <h2 style="margin:20px 0 10px">Rappels programmés</h2>${d.reminders.length ? `<div class="tablewrap"><table><thead><tr><th>Prévu le</th><th>Canal</th><th>Statut</th><th>Détail</th><th></th></tr></thead><tbody>${d.reminders.map(r => `<tr><td class="nowrap">${fdt(r.scheduled_at)}</td><td>${r.channel === 'sms' ? 'SMS' : 'WhatsApp'}</td><td>${rpill(r.status)}</td><td class="sm">${r.sent_at ? 'Envoyé le ' + fdt(r.sent_at) : ''}${r.last_error ? E(r.last_error) : ''}${r.attempts > 1 ? ` · ${r.attempts} tentatives` : ''}</td><td>${r.status === 'failed' ? `<button class="btn sm" data-retry="${r.id}">Relancer</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : '<div class="card empty">Aucun rappel programmé. Modifiez la dette pour en ajouter.</div>'}
+  <h2 style="margin:20px 0 10px">Historique des modifications</h2><div class="card"><div class="list">${d.history.map(h => { const x = h.details ? JSON.parse(h.details) : {}; return `<div class="it"><div class="main2"><div class="t">${E(({ created: 'Dette créée', updated: 'Dette modifiée', payment: 'Paiement enregistré', payment_voided: 'Paiement annulé', cancelled: 'Dette annulée', archived: 'Archivée', unarchived: 'Restaurée', reminders_paused: 'Rappels suspendus', reminders_resumed: 'Rappels repris' })[h.action] || h.action)}</div><div class="sm muted">${fdt(h.at)}${x.due_date && Array.isArray(x.due_date) ? ` · échéance ${fdate(x.due_date[0])} → ${fdate(x.due_date[1])}` : ''}${x.reason ? ' · ' + E(x.reason) : ''}</div></div></div>`; }).join('')}</div></div>`, hash, d.public_id);
+  const pay = $('#pay'); if (pay) pay.onclick = () => payForm(d);
+  const ed = $('#ed'); if (ed) ed.onclick = () => debtForm(null, d);
+  const pa = $('#pa'); if (pa) pa.onclick = async () => { await post(`/debts/${d.public_id}/pause`, { paused: !d.reminders_paused }); toast(d.reminders_paused ? 'Rappels repris.' : 'Rappels suspendus.'); render(); };
+  const ca = $('#ca'); if (ca) ca.onclick = () => formModal('Annuler cette dette ?', '<div class="field"><label for="rs">Motif (facultatif)</label><input id="rs" name="reason"></div><p class="muted sm">Les rappels en attente seront annulés. L\'historique est conservé.</p>', 'Annuler la dette', async (x) => { await post(`/debts/${d.public_id}/cancel`, { reason: x.reason }); toast('Dette annulée.'); render(); }, { danger: true });
+  const arc = $('#arc'); if (arc) arc.onclick = async () => { await post(`/debts/${d.public_id}/archive`, { archive: !d.archived_at }); toast(d.archived_at ? 'Dette restaurée.' : 'Dette archivée.'); render(); };
+  app.querySelectorAll('[data-void]').forEach(b => b.onclick = () => formModal('Annuler ce paiement ?', '<div class="field"><label for="rs">Motif obligatoire</label><input id="rs" name="reason" required></div><p class="muted sm">Le solde de la dette sera recalculé.</p>', 'Annuler le paiement', async (x) => { await post(`/payments/${b.dataset.void}/void`, { reason: x.reason }); toast('Paiement annulé.'); render(); }, { danger: true }));
+  app.querySelectorAll('[data-retry]').forEach(b => b.onclick = async () => { try { await post(`/reminders/${b.dataset.retry}/retry`); toast('Nouvel envoi programmé.'); render(); } catch (e) { toast(e.message, true); } });
+});
+function payForm(d) {
+  const key = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
+  formModal('Enregistrer un paiement', `<p class="muted sm" style="margin-bottom:12px">Solde restant : <b>${money(d.remaining_minor, d.currency)}</b></p><div class="formgrid"><div class="field"><label for="am">Montant payé</label><input id="am" name="amount" inputmode="decimal" required></div>
+  <div class="field"><label for="dt">Date du paiement</label><input id="dt" name="paid_at" type="date" value="${today()}" max="${today()}" required></div><div class="field"><label for="me">Mode de paiement</label><select id="me" name="method">${Object.entries(METHODS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
+  <div class="field"><label for="rf">Référence (facultatif)</label><input id="rf" name="reference"></div><div class="field full"><label for="cm">Commentaire (facultatif)</label><input id="cm" name="comment"></div></div><button type="button" class="btn sm" id="all">Solder la dette</button>`,
+    'Enregistrer le paiement', async (x) => { const r = await post(`/debts/${d.public_id}/payments`, { ...x, idempotency_key: key }); toast(r.debt.status === 'paid' ? 'Dette soldée. Les rappels restants sont annulés.' : 'Paiement enregistré.'); render(); });
+  $('#all').onclick = () => { $('#am').value = d.remaining_minor / 10 ** DEC[d.currency]; };
+}
+
+/* ---------- Rappels et alertes ---------- */
+route(/^\/reminders$/, async (_m, hash) => {
+  let status = '';
+  const draw = async () => { const l = await get('/reminders' + (status ? '?status=' + status : ''));
+    $('#rl').innerHTML = l.length ? `<div class="tablewrap"><table><thead><tr><th>Prévu le</th><th>Client</th><th>Dette</th><th>Canal</th><th>Statut</th><th>Détail</th><th class="right">Coût</th><th></th></tr></thead><tbody>${l.map(r => `<tr><td class="nowrap">${fdt(r.scheduled_at)}</td><td>${E(r.customer)}</td><td><a href="#/debts/${r.debt}">${r.debt}</a></td><td>${r.channel === 'sms' ? 'SMS' : 'WhatsApp'}</td><td>${rpill(r.status)}</td><td class="sm">${E(r.last_error) || (r.sent_at ? fdt(r.sent_at) : '')}</td><td class="right nowrap">${r.cost_minor ? r.cost_minor + ' crédits' : '—'}</td><td>${r.status === 'failed' ? `<button class="btn sm" data-retry="${r.id}">Relancer</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : `<div class="card empty">${ic('clock')}<h3>Aucun rappel</h3><p>Les rappels programmés lors de la création d'une dette apparaissent ici avec leur statut.</p></div>`;
+    app.querySelectorAll('[data-retry]').forEach(b => b.onclick = async () => { try { await post(`/reminders/${b.dataset.retry}/retry`); toast('Nouvel envoi programmé.'); draw(); } catch (e) { toast(e.message, true); } }); };
+  await shell(`<div class="top"><h1>${t('reminders')}</h1></div><div class="tabs" role="group">${[['', 'Tous'], ['pending', 'En attente'], ['sent', 'Envoyés'], ['failed', 'Échoués'], ['cancelled', 'Annulés'], ['skipped', 'Ignorés']].map(([k, l]) => `<button aria-pressed="${status === k}" data-s="${k}">${l}</button>`).join('')}</div><div id="rl"><div class="skeleton"></div></div>`, hash, t('reminders'));
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { status = b.dataset.s; app.querySelectorAll('[data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+  await draw();
+});
+route(/^\/inbox$/, async (_m, hash) => {
+  const r = await get('/inbox');
+  await shell(`<div class="top"><h1>${t('inbox')}</h1>${r.unread ? '<button class="btn sm" id="rd">Tout marquer comme lu</button>' : ''}</div><div class="card"><div class="list">${r.items.length ? r.items.map(n => `<a class="it" href="${n.link ? E(n.link) : '#/inbox'}" style="color:inherit;text-decoration:none"><div class="main2"><div class="t">${n.read_at ? '' : '<span class="pill info">Nouveau</span> '}${E(n.title)}</div><div class="sm muted">${E(n.body)} · ${fdt(n.created_at)}</div></div></a>`).join('') : `<div class="empty">${ic('bell')}<h3>Aucune alerte</h3><p>Échéances proches, retards et remboursements apparaîtront ici.</p></div>`}</div></div>`, hash, t('inbox'));
+  const rd = $('#rd'); if (rd) rd.onclick = async () => { await post('/inbox/read'); render(); };
+});
+route(/^\/more$/, async (_m, hash) => {
+  await shell(`<div class="top"><h1>${t('more')}</h1></div><div class="card"><div class="list">${moreItems().map(([p, l, i]) => `<a class="it" href="#${p}" style="color:inherit;text-decoration:none">${ic(i)}<div class="main2 t">${E(l)}</div></a>`).join('')}<a class="it" href="#/account" style="color:inherit;text-decoration:none">${ic('cog')}<div class="main2 t">Mon compte</div></a><button class="it btn ghost" id="th2" style="width:100%;justify-content:flex-start">${ic('moon')}<span>Changer de thème</span></button><button class="it btn ghost" id="lo2" style="width:100%;justify-content:flex-start">${ic('out')}<span>${t('logout')}</span></button></div></div>`, hash, t('more'));
+  $('#th2').onclick = toggleTheme; $('#lo2').onclick = logout;
+});
+
+/* ---------- Abonnement, paiements, crédits ---------- */
+route(/^\/billing$/, async (_m, hash) => {
+  const b = await get('/billing'); const sub = b.subscription; let period = sub.period || 'monthly';
+  const draw = async () => {
+    const pend = b.payments.filter(p => p.status === 'pending');
+    await shell(`<div class="top"><h1>${t('billing')}</h1></div>
+    <div class="card"><div class="row"><div><div class="muted sm">Formule actuelle</div><h2>${sub.plan ? E(sub.plan.name) : '—'} ${sub.active ? `<span class="pill ${sub.status === 'trial' ? 'info' : 'ok'}">${sub.status === 'trial' ? 'Essai' : 'Actif'}</span>` : '<span class="pill bad">Expiré</span>'}</h2><div class="sm muted">${sub.expiresAt ? (sub.active ? 'Expire le ' : 'Expiré le ') + fdate(sub.expiresAt) : 'Aucun abonnement'}</div></div><div class="sp"></div>${isOwner() && !sub.active && !sub.trialUsed ? `<button class="btn p" id="trial">Essayer Pro ${b.trial_days} jours gratuitement</button>` : ''}</div>
+    <div class="sm muted" style="margin-top:8px">${sub.customers} client(s) actif(s)${sub.plan?.maxCustomers != null ? ' / ' + sub.plan.maxCustomers : ''} · ${sub.activeDebts} dette(s) active(s)${sub.plan?.maxActiveDebts != null ? ' / ' + sub.plan.maxActiveDebts : ''}</div>${isOwner() && !sub.trialUsed && !sub.active ? '<div class="hint">L\'essai est activé uniquement sur votre demande, sans prélèvement automatique.</div>' : ''}</div>
+    ${!b.providers.payment.configured ? `<div class="banner warn" style="margin-top:14px">${ic('card')}<div class="sp"><b>Le paiement en ligne n'est pas encore activé.</b><div class="sm">Aucun paiement ne peut être enregistré tant que la plateforme n'est pas reliée à un fournisseur de paiement. Contactez le support.</div></div></div>` : ''}
+    ${pend.length ? `<div class="banner" style="margin-top:14px">${ic('clock')}<div class="sp"><b>${pend.length} paiement(s) en attente de confirmation par le fournisseur.</b><div class="sm">Votre formule ou vos crédits ne sont mis à jour qu'après cette confirmation.</div></div></div>` : ''}
+    <div class="row" style="margin:18px 0 12px"><h2>Formules</h2><div class="sp"></div><div class="seg" role="group" aria-label="Période"><button aria-pressed="${period === 'monthly'}" data-p="monthly">Mensuel</button><button aria-pressed="${period === 'yearly'}" data-p="yearly">Annuel</button></div></div>
+    ${planCards(b.plans, { cur: sub.plan?.code, period, action: (p) => isOwner() ? `<button class="btn ${sub.plan?.code === p.code && sub.active ? '' : 'p'}" data-sub="${p.code}">${sub.plan?.code === p.code && sub.active ? 'Renouveler' : sub.active ? 'Changer pour ' + E(p.name) : 'Souscrire'}</button>` : '' })}
+    <h2 style="margin:22px 0 10px">Crédits SMS / WhatsApp</h2><div class="card"><div class="row"><div class="stat"><div class="l">Solde</div><div class="v">${new Intl.NumberFormat('fr-FR').format(b.credits.balance).replace(/[  ]/g, ' ')} crédits</div></div><div class="sp"></div>${isOwner() ? '<button class="btn p" id="buy">Acheter des crédits</button>' : ''}</div>
+    <p class="sm muted" style="margin-top:8px">1 crédit = 1 FCFA. Un SMS coûte <b>${b.credits.sms_price}</b> crédits, un message WhatsApp <b>${b.credits.whatsapp_price}</b>. Achat minimum : ${b.credits.min_purchase} FCFA. Les crédits ne sont ajoutés qu'après confirmation du paiement par le fournisseur.</p><button class="btn sm" id="hist" style="margin-top:8px">Voir la consommation</button></div>
+    <h2 style="margin:22px 0 10px">Historique des paiements</h2>${b.payments.length ? `<div class="tablewrap"><table><thead><tr><th>Date</th><th>Objet</th><th>Statut</th><th class="right">Montant</th></tr></thead><tbody>${b.payments.map(p => `<tr><td>${fdate(p.created_at)}</td><td>${p.kind === 'credits' ? 'Crédits' : 'Abonnement ' + E(p.plan_code) + ' (' + (p.period === 'yearly' ? 'annuel' : 'mensuel') + ')'}</td><td><span class="pill ${p.status === 'confirmed' ? 'ok' : p.status === 'pending' ? 'info' : 'bad'}">${({ confirmed: 'Confirmé', pending: 'En attente', failed: 'Échoué', expired: 'Expiré' })[p.status]}</span></td><td class="right nowrap">${new Intl.NumberFormat('fr-FR').format(p.amount_xaf).replace(/[  ]/g, ' ')} FCFA</td></tr>`).join('')}</tbody></table></div>` : '<div class="card empty">Aucun paiement.</div>'}`, hash, t('billing'));
+    app.querySelectorAll('[data-p]').forEach(x => x.onclick = () => { period = x.dataset.p; draw(); });
+    const tr = $('#trial'); if (tr) tr.onclick = async () => { try { await post('/billing/trial'); await loadMe(); toast('Essai Pro activé.'); render(); } catch (e) { toast(e.message, true); } };
+    app.querySelectorAll('[data-sub]').forEach(x => x.onclick = () => checkout({ kind: 'subscription', plan_code: x.dataset.sub, period }));
+    const buy = $('#buy'); if (buy) buy.onclick = () => formModal('Acheter des crédits', `<div class="field"><label for="ca">Montant en FCFA</label><input id="ca" name="credit_amount" inputmode="numeric" value="5000" required><div class="hint">Minimum ${b.credits.min_purchase} FCFA.</div></div>`, 'Continuer vers le paiement', async (x) => { const n = Number(x.credit_amount); if (!(n >= b.credits.min_purchase)) throw new Error('Achat minimum : ' + b.credits.min_purchase + ' FCFA.'); setTimeout(() => checkout({ kind: 'credits', credit_amount: n }), 0); });
+    $('#hist').onclick = async () => { const h = await get('/credits/history'); modal(`<h2>Historique des crédits</h2>${h.items.length ? `<div class="tablewrap"><table><thead><tr><th>Date</th><th>Opération</th><th class="right">Variation</th><th class="right">Solde</th></tr></thead><tbody>${h.items.map(i => `<tr><td>${fdt(i.created_at)}</td><td>${({ purchase: 'Achat', consume: 'Envoi de message', refund: 'Remboursement d\'un échec', adjustment: 'Ajustement' })[i.kind]}</td><td class="right">${i.delta > 0 ? '+' : ''}${i.delta}</td><td class="right">${i.balance_after}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted">Aucune opération.</p>'}<div class="actions"><button class="btn" id="x">Fermer</button></div>`, d => { $('#x', d).onclick = closeModal; }); };
+  };
+  const momo = b.providers.payment.provider === 'monerails';
+  function checkout(body) {
+    if (!momo) return post('/billing/checkout', body).then(r => {
+      if (r.checkout_url) { modal(`<h2>Finaliser le paiement</h2><p>Une demande de paiement de <b>${new Intl.NumberFormat('fr-FR').format(r.amount_xaf).replace(/[\u202f\u00a0]/g, ' ')} FCFA</b> a été créée. Réglez-la auprès du fournisseur ; votre compte sera mis à jour automatiquement dès que le fournisseur confirmera le paiement.</p><div class="actions"><button class="btn" id="x">Plus tard</button><a class="btn p" href="${E(r.checkout_url)}" target="_blank" rel="noopener">Payer maintenant</a></div>`, d => { $('#x', d).onclick = () => { closeModal(); render(); }; }); }
+      else { toast('Demande de paiement créée : en attente de confirmation.'); render(); }
+    }).catch(e => toast(e.message, true));
+    const amount = body.kind === 'credits' ? body.credit_amount : (period === 'yearly' ? b.plans.find(p => p.code === body.plan_code).price_yearly : b.plans.find(p => p.code === body.plan_code).price_monthly);
+    formModal('Payer par Mobile Money', `<p style="margin-bottom:12px">Montant : <b>${new Intl.NumberFormat('fr-FR').format(amount).replace(/[\u202f\u00a0]/g, ' ')} FCFA</b></p>
+      <div class="field"><label for="op">Opérateur</label><select id="op" name="operator"><option value="AIRTEL">Airtel Money</option><option value="MOOV">Moov Money</option></select></div>
+      <div class="field"><label for="ph">Numéro Mobile Money</label><input id="ph" name="phone" type="tel" inputmode="tel" placeholder="+241 06 12 34 56" required><div class="hint">Vous recevrez une demande de validation sur ce numéro. Aucun prélèvement sans votre code PIN.</div></div>`,
+      'Envoyer la demande', async (x) => { const r = await post('/billing/checkout', { ...body, operator: x.operator, phone: x.phone }); setTimeout(() => momoStatus(r), 0); });
+  }
+  function momoStatus(r) {
+    let alive = true; const id = r.id;
+    modal('<div id="ms"></div>', () => {});
+    const onClose = () => { if (dlg.open) return; dlg.removeEventListener('close', onClose); alive = false; render(); }; dlg.addEventListener('close', onClose);
+    const paint = (st) => {
+      const na = st.next_action, box = $('#ms'); if (!box) return;
+      if (st.status === 'confirmed') { box.innerHTML = '<h2>Paiement confirmé</h2><p>Merci ! Votre compte a été mis à jour.</p><div class="actions"><button class="btn p" id="ok">Terminer</button></div>'; $('#ok').onclick = closeModal; return; }
+      if (st.status === 'failed' || st.status === 'expired') { box.innerHTML = `<h2>Paiement non abouti</h2><p>${E(st.failure || "Le paiement a été refusé ou a expiré. Aucun montant n'a été débité par la plateforme.")}</p><div class="actions"><button class="btn p" id="ok">Fermer</button></div>`; $('#ok').onclick = closeModal; return; }
+      box.innerHTML = `<h2>Validez le paiement</h2><div class="row" style="margin-bottom:10px"><div class="spinner"></div><p>${E((na && na.message) || 'Une demande de paiement a été envoyée sur votre téléphone. Saisissez votre code PIN pour valider.')}</p></div>
+        ${na && (na.ussdCode || na.ussd_code) ? `<p class="sm muted">Si rien n'apparaît, composez <b>${E(na.ussdCode || na.ussd_code)}</b>.</p>` : ''}
+        ${na && na.type === 'otp' ? '<form id="otpf" novalidate><div class="field"><label for="otp">Code reçu par SMS</label><input id="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></div><div class="err" role="alert"></div><button class="btn p" type="submit">Valider le code</button></form>' : ''}
+        ${na && na.type === 'redirect' && na.url ? `<p><a class="btn p" href="${E(na.url)}" target="_blank" rel="noopener">Ouvrir la page de validation</a></p>` : ''}
+        <p class="hint" style="margin-top:12px">Votre abonnement ou vos crédits sont activés uniquement après la confirmation réelle de l'opérateur. Vous pouvez fermer cette fenêtre : la confirmation sera prise en compte automatiquement.</p><div class="actions"><button class="btn" id="cl">Fermer</button></div>`;
+      $('#cl').onclick = closeModal;
+      const f = $('#otpf'); if (f) f.onsubmit = async (e) => { e.preventDefault(); const bt = f.querySelector('[type=submit]'); bt.disabled = true; try { paint(await post(`/billing/payments/${id}/otp`, { otp: f.otp.value })); } catch (er) { $('.err', f).textContent = er.message; bt.disabled = false; } };
+    };
+    paint({ status: r.status, next_action: r.next_action });
+    let n = 0; const tick = async () => { if (!alive || n++ > 90) return; try { const st = await get('/billing/payments/' + id); paint(st); if (st.status === 'confirmed') { await loadMe(); return; } if (st.status !== 'pending') return; } catch { } setTimeout(tick, 4000); };
+    setTimeout(tick, 3000);
+  }
+  await draw();
+});
+
+/* ---------- Paramètres ---------- */
+route(/^\/settings$/, async (_m, hash) => {
+  if (!isOwner()) { location.hash = '#/dashboard'; return; }
+  const ws = S.me.workspace, tpl = await get('/templates');
+  await shell(`<div class="top"><h1>${t('settings')}</h1></div>
+  <form id="f" class="card" novalidate><h2 style="margin-bottom:12px">Entreprise</h2><div class="formgrid"><div class="field full"><label for="n">Nom de l'entreprise</label><input id="n" name="name" value="${E(ws.name)}" required></div>
+  <div class="field"><label for="ph">Téléphone</label><input id="ph" name="phone" value="${E(ws.phone)}"></div><div class="field"><label for="ad">Adresse</label><input id="ad" name="address" value="${E(ws.address)}"></div>
+  <div class="field"><label for="cu">Devise par défaut</label><select id="cu" name="default_currency">${['XAF', 'XOF', 'EUR', 'USD'].map(c => `<option ${ws.default_currency === c ? 'selected' : ''} value="${c}">${c === 'XAF' ? 'FCFA (XAF)' : c === 'XOF' ? 'FCFA (XOF)' : c}</option>`).join('')}</select></div>
+  <div class="field"><label for="tz">Fuseau horaire</label><input id="tz" name="timezone" value="${E(ws.timezone)}" list="tzs"><datalist id="tzs">${['Africa/Libreville', 'Africa/Douala', 'Africa/Brazzaville', 'Africa/Kinshasa', 'Africa/Abidjan', 'Africa/Dakar', 'Europe/Paris', 'UTC'].map(z => `<option>${z}</option>`).join('')}</datalist></div>
+  <div class="field"><label for="lg">Langue</label><select id="lg" name="language"><option value="fr" ${ws.language === 'fr' ? 'selected' : ''}>Français</option><option value="en" ${ws.language === 'en' ? 'selected' : ''}>English (navigation)</option></select></div>
+  <div class="field"><label for="rt">Heure de rappel par défaut</label><input id="rt" name="default_reminder_time" type="time" value="${ws.default_reminder_time}"></div>
+  <div class="field"><label for="nc">Canal de rappel par défaut</label><select id="nc" name="notify_channel"><option value="sms" ${ws.notify_channel === 'sms' ? 'selected' : ''}>SMS</option><option value="whatsapp" ${ws.notify_channel === 'whatsapp' ? 'selected' : ''}>WhatsApp</option><option value="none" ${ws.notify_channel === 'none' ? 'selected' : ''}>Notifications internes seulement</option></select></div>
+  <div class="field"><label for="lo">Logo (PNG ou JPEG, 1 Mo max)</label><input id="lo" type="file" accept="image/png,image/jpeg"></div></div><div class="err" role="alert"></div><button class="btn p" type="submit">Enregistrer</button></form>
+  <div class="card"><h2 style="margin-bottom:6px">Modèles de messages</h2><p class="muted sm" style="margin-bottom:12px">Variables : ${tpl.variables.map(v => `<code>${E(v)}</code>`).join(' ')}. Gardez un ton poli et neutre ; n'indiquez jamais d'informations financières superflues.</p>
+  ${[['before', 'Avant l\'échéance'], ['due', 'Le jour de l\'échéance'], ['after', 'Après l\'échéance']].map(([k, l]) => `<form class="tf field" data-k="${k}" novalidate><label for="t${k}">${l}</label><textarea id="t${k}" name="body" maxlength="320">${E(tpl.templates[k])}</textarea><div class="err" role="alert"></div><button class="btn sm" type="submit">Enregistrer ce modèle</button></form>`).join('')}</div>
+  <div class="card"><h2 style="margin-bottom:12px">Sécurité et compte</h2><div class="row"><a class="btn" href="#/account">Mon profil et mot de passe</a>${has('backups') ? '<a class="btn" href="/api/backup.json" download>Télécharger une sauvegarde</a>' : ''}${has('excel_export') ? '<a class="btn" href="/api/export.xlsx" download>Export Excel</a>' : ''}</div></div>`, hash, t('settings'));
+  bindForm('#f', async (d) => { await patch('/settings', d); const file = $('#lo').files[0]; if (file) { const r = await fetch('/api/settings/logo', { method: 'POST', headers: { 'content-type': file.type, 'x-csrf-token': S.csrf }, body: file }); if (!r.ok) throw new Error((await r.json()).error); } await loadMe(); toast('Paramètres enregistrés.'); render(); });
+  app.querySelectorAll('.tf').forEach(f => f.onsubmit = async (e) => { e.preventDefault(); $('.err', f).textContent = ''; try { await put('/templates/' + f.dataset.k, formData(f)); toast('Modèle enregistré.'); } catch (er) { $('.err', f).textContent = er.message; } });
+});
+route(/^\/account$/, async (_m, hash) => {
+  const u = S.me.user;
+  await shell(`<div class="top"><a class="btn sm" href="#/more" aria-label="Retour">${ic('back')}</a><h1>Mon compte</h1></div>
+  <form id="pf" class="card" novalidate><h2 style="margin-bottom:12px">Informations personnelles</h2><div class="formgrid"><div class="field"><label for="n">Nom</label><input id="n" name="full_name" value="${E(u.full_name)}" required></div><div class="field"><label for="ph">Téléphone</label><input id="ph" name="phone" value="${E(u.phone)}"></div><div class="field full"><label>E-mail</label><input value="${E(u.email)}" disabled></div></div><div class="err" role="alert"></div><button class="btn p" type="submit">Enregistrer</button></form>
+  <form id="pw" class="card" novalidate><h2 style="margin-bottom:12px">Modifier le mot de passe</h2><div class="formgrid"><div class="field"><label for="c">Mot de passe actuel</label><input id="c" name="current_password" type="password" autocomplete="current-password" required></div><div class="field"><label for="nw">Nouveau mot de passe</label><input id="nw" name="new_password" type="password" autocomplete="new-password" required></div></div><div class="err" role="alert"></div><button class="btn p" type="submit">Modifier</button></form>
+  ${isOwner() ? `<div class="card"><h2 style="color:var(--bad);margin-bottom:6px">Supprimer mon compte</h2><p class="muted sm" style="margin-bottom:12px">Action définitive : clients, dettes, paiements et historique de votre espace seront effacés. Pensez à exporter vos données avant.</p><button class="btn d" id="del">Supprimer mon compte</button></div>` : ''}`, hash, 'Mon compte');
+  bindForm('#pf', async (d) => { await patch('/auth/profile', d); await loadMe(); toast('Profil enregistré.'); });
+  bindForm('#pw', async (d, f) => { await post('/auth/change-password', d); f.reset(); toast('Mot de passe modifié.'); f.querySelector('[type=submit]').disabled = false; });
+  const del = $('#del'); if (del) del.onclick = () => formModal('Supprimer définitivement le compte', '<div class="field"><label for="pw">Mot de passe</label><input id="pw" name="password" type="password" required></div><div class="field"><label for="cf">Tapez SUPPRIMER pour confirmer</label><input id="cf" name="confirm" required></div>', 'Supprimer définitivement', async (x) => { await post('/auth/delete-account', x); S.me = null; toast('Compte supprimé.'); location.hash = '#/login'; }, { danger: true });
+});
+
+/* ---------- Équipe (Business) ---------- */
+route(/^\/team$/, async (_m, hash) => {
+  if (!isOwner()) { location.hash = '#/dashboard'; return; }
+  if (!has('employees')) { await shell(`<div class="top"><h1>${t('team')}</h1></div><div class="card empty"><h3>Fonctionnalité Business</h3><p>Comptes employés, rôles, multi-boutiques et suivi d'activité sont inclus dans la formule Business.</p><div style="margin-top:12px"><a class="btn p" href="#/billing">Voir les formules</a></div></div>`, hash, t('team')); return; }
+  const [team, shops, act] = await Promise.all([get('/team'), get('/shops'), get('/activity')]);
+  await shell(`<div class="top"><h1>${t('team')}</h1><button class="btn p" id="add">${ic('plus')} Ajouter un membre</button></div>
+  <div class="tablewrap"><table><thead><tr><th>Nom</th><th>E-mail</th><th>Rôle</th><th>Statut</th><th></th></tr></thead><tbody>${team.map(u => `<tr><td><b>${E(u.full_name)}</b></td><td>${E(u.email)}</td><td>${({ owner: 'Propriétaire', manager: 'Gérant', employee: 'Employé' })[u.org_role]}</td><td><span class="pill ${u.status === 'active' ? 'ok' : 'bad'}">${u.status === 'active' ? 'Actif' : 'Suspendu'}</span></td><td class="right">${u.org_role === 'owner' ? '' : `<button class="btn sm" data-t="${u.id}" data-s="${u.status === 'active' ? 'suspended' : 'active'}">${u.status === 'active' ? 'Suspendre' : 'Réactiver'}</button>`}</td></tr>`).join('')}</tbody></table></div>
+  <p class="muted sm" style="margin-top:8px">Employé : crée des clients et dettes, enregistre des paiements. Gérant : modifie, annule et archive. Propriétaire : tout, y compris facturation et paramètres.</p>
+  <div class="row" style="margin:20px 0 10px"><h2>Boutiques</h2><div class="sp"></div><button class="btn sm" id="shop">${ic('plus')} Boutique</button></div><div class="card"><div class="list">${shops.length ? shops.map(s => `<div class="it"><div class="main2 t">${E(s.name)}</div></div>`).join('') : '<div class="empty">Aucune boutique supplémentaire.</div>'}</div></div>
+  <h2 style="margin:20px 0 10px">Activité des employés</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Membre</th><th>Action</th><th>Objet</th></tr></thead><tbody>${act.slice(0, 80).map(a => `<tr><td class="nowrap">${fdt(a.at)}</td><td>${E(a.full_name)}</td><td>${E(a.action)}</td><td>${E(a.target)}</td></tr>`).join('')}</tbody></table></div>`, hash, t('team'));
+  $('#add').onclick = () => formModal('Ajouter un membre', `<div class="formgrid"><div class="field"><label for="n">Nom</label><input id="n" name="full_name" required></div><div class="field"><label for="e">E-mail</label><input id="e" name="email" type="email" required></div><div class="field"><label for="p">Mot de passe initial</label><input id="p" name="password" type="password" autocomplete="new-password" required></div><div class="field"><label for="r">Rôle</label><select id="r" name="org_role"><option value="employee">Employé</option><option value="manager">Gérant</option></select></div></div>`, 'Créer le compte', async (x) => { await post('/team', x); toast('Membre ajouté.'); render(); });
+  $('#shop').onclick = () => formModal('Nouvelle boutique', '<div class="field"><label for="n">Nom</label><input id="n" name="name" required></div>', 'Créer', async (x) => { await post('/shops', x); toast('Boutique créée.'); render(); });
+  app.querySelectorAll('[data-t]').forEach(b => b.onclick = async () => { await patch('/team/' + b.dataset.t, { status: b.dataset.s }); render(); });
+});
+
+/* ---------- Administration (super admin) ---------- */
+route(/^\/admin(?:\/(\w+))?(?:\?.*)?$/, async (m, hash) => {
+  const tab = m[1] || 'overview'; const nf = (n) => new Intl.NumberFormat('fr-FR').format(n).replace(/[  ]/g, ' ');
+  const tabs = [['overview', "Vue d'ensemble"], ['users', 'Utilisateurs'], ['subscriptions', 'Abonnements'], ['payments', 'Paiements'], ['notifications', 'Notifications'], ['plans', 'Offres'], ['settings', 'Paramètres'], ['audit', 'Journal']];
+  let body = '';
+  if (tab === 'overview') {
+    const o = await get('/admin/overview'); const sms = o.notifications.filter(n => n.channel === 'sms'), sum = (a, s) => a.filter(x => !s || x.status === s).reduce((t, x) => t + x.n, 0);
+    body = `<div class="grid g4"><div class="card stat"><div class="l">Comptes commerçants</div><div class="v">${o.users}</div></div><div class="card stat"><div class="l">Abonnés payants actifs</div><div class="v">${o.payingSubscribers}</div></div><div class="card stat"><div class="l">Revenus du mois</div><div class="v">${nf(o.revenue.monthly_xaf)} FCFA</div></div><div class="card stat"><div class="l">Revenus de l'année</div><div class="v">${nf(o.revenue.yearly_xaf)} FCFA</div></div></div>
+    <div class="grid g3" style="margin-top:12px"><div class="card stat"><div class="l">Ventes de crédits (mois)</div><div class="v">${nf(o.revenue.credits_month_xaf)} FCFA</div></div><div class="card stat"><div class="l">Taux de renouvellement</div><div class="v">${o.renewalRate == null ? '—' : o.renewalRate + ' %'}</div></div><div class="card stat"><div class="l">SMS envoyés / échoués</div><div class="v">${sum(sms, 'sent')} / ${sum(sms, 'failed')}</div></div></div>
+    <div class="split" style="margin-top:12px"><div class="card"><h2 style="margin-bottom:8px">Répartition des abonnements</h2>${o.planSplit.length ? o.planSplit.map(p => `<div class="row sm" style="padding:4px 0"><b style="text-transform:capitalize">${E(p.plan_code)}</b><div class="sp"></div>${p.n}</div>`).join('') : '<p class="muted">Aucun abonné payant.</p>'}</div>
+    <div class="card"><h2 style="margin-bottom:8px">Fournisseurs</h2>${[['SMS', o.providers.sms], ['WhatsApp', o.providers.whatsapp], ['Paiement', o.providers.payment], ['E-mail', o.providers.email]].map(([l, p]) => `<div class="row sm" style="padding:4px 0">${l}<div class="sp"></div><span class="pill ${p.configured ? 'ok' : 'warn'}">${p.configured ? 'Actif' : 'Non configuré'}</span></div>`).join('')}</div></div>`;
+  } else if (tab === 'users') {
+    const q = new URLSearchParams(hash.split('?')[1] || '').get('q') || ''; const u = await get('/admin/users?q=' + encodeURIComponent(q));
+    body = `<form id="sq" class="row" style="margin-bottom:12px"><input name="q" value="${E(q)}" placeholder="Rechercher e-mail, nom, entreprise" aria-label="Rechercher" style="flex:1"><button class="btn" type="submit">Rechercher</button></form><div class="tablewrap"><table><thead><tr><th>Entreprise</th><th>Propriétaire</th><th>Formule</th><th>Inscription</th><th>Statut</th><th></th></tr></thead><tbody>${u.map(x => `<tr><td><b>${E(x.business)}</b></td><td>${E(x.full_name)}<div class="sm muted">${E(x.email)}</div></td><td>${E(x.plan_code)} <span class="pill ${x.plan_status === 'expired' ? 'bad' : 'ok'}">${x.plan_status === 'expired' ? 'expiré' : x.plan_status}</span></td><td>${fdate(x.created_at)}</td><td><span class="pill ${x.status === 'active' ? 'ok' : 'bad'}">${x.status === 'active' ? 'Actif' : 'Suspendu'}</span></td><td class="right nowrap"><button class="btn sm" data-rl="${x.id}">Lien de réinitialisation</button> <button class="btn sm ${x.status === 'active' ? 'd' : ''}" data-us="${x.id}" data-st="${x.status === 'active' ? 'suspended' : 'active'}">${x.status === 'active' ? 'Suspendre' : 'Réactiver'}</button></td></tr>`).join('') || '<tr><td colspan="6" class="empty">Aucun utilisateur.</td></tr>'}</tbody></table></div>`;
+  } else if (tab === 'subscriptions') {
+    const st = new URLSearchParams(hash.split('?')[1] || '').get('state') || ''; const s = await get('/admin/subscriptions' + (st ? '?state=' + st : ''));
+    body = `<div class="tabs">${[['', 'Tous'], ['active', 'Actifs'], ['expired', 'Expirés']].map(([k, l]) => `<button aria-pressed="${st === k}" data-st="${k}">${l}</button>`).join('')}</div><div class="tablewrap"><table><thead><tr><th>Entreprise</th><th>Formule</th><th>Période</th><th>Expiration</th><th>État</th></tr></thead><tbody>${s.map(x => `<tr><td>${E(x.name)}</td><td>${E(x.plan_code)}</td><td>${x.plan_period === 'yearly' ? 'Annuel' : 'Mensuel'}</td><td>${fdate(x.plan_expires_at)}</td><td><span class="pill ${x.expired ? 'bad' : x.plan_status === 'trial' ? 'info' : 'ok'}">${x.expired ? 'Expiré' : x.plan_status === 'trial' ? 'Essai' : 'Actif'}</span></td></tr>`).join('')}</tbody></table></div>`;
+  } else if (tab === 'payments') {
+    const p = await get('/admin/payments');
+    body = `<p class="muted sm" style="margin-bottom:10px">Un paiement n'est confirmé que par le fournisseur (webhook signé). La confirmation manuelle est réservée aux règlements reçus hors plateforme et est journalisée à votre nom.</p><div class="tablewrap"><table><thead><tr><th>Date</th><th>Entreprise</th><th>Objet</th><th>Fournisseur</th><th>Statut</th><th class="right">Montant</th><th></th></tr></thead><tbody>${p.map(x => `<tr><td>${fdate(x.created_at)}</td><td>${E(x.business)}</td><td>${x.kind === 'credits' ? 'Crédits' : E(x.plan_code) + ' ' + (x.period === 'yearly' ? 'annuel' : 'mensuel')}<div class="sm muted">${x.public_id}</div></td><td>${E(x.provider)}</td><td><span class="pill ${x.status === 'confirmed' ? 'ok' : x.status === 'pending' ? 'info' : 'bad'}">${x.status}</span></td><td class="right nowrap">${nf(x.amount_xaf)} FCFA</td><td>${x.status === 'pending' ? `<button class="btn sm" data-cf="${x.public_id}">Confirmer manuellement</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">Aucun paiement.</td></tr>'}</tbody></table></div>
+    <div class="card" style="margin-top:14px"><h2 style="margin-bottom:10px">Ajustement de crédits</h2><form id="adj" class="row"><input name="workspace_id" placeholder="N° d'espace" inputmode="numeric" style="max-width:130px" aria-label="Numéro d'espace"><input name="amount" placeholder="Montant (+/-)" inputmode="numeric" style="max-width:150px" aria-label="Montant"><input name="reason" placeholder="Motif" style="flex:1;min-width:160px" aria-label="Motif"><button class="btn" type="submit">Appliquer</button></form><div class="err" role="alert"></div></div>`;
+  } else if (tab === 'notifications') {
+    const n = await get('/admin/notifications');
+    body = `<div class="grid g3">${['sms', 'whatsapp'].map(c => { const rows = n.stats.filter(s => s.channel === c); return `<div class="card stat"><div class="l">${c === 'sms' ? 'SMS' : 'WhatsApp'}</div><div class="v">${rows.filter(r => r.status === 'sent').reduce((a, r) => a + r.n, 0)} envoyés</div><div class="s">${rows.filter(r => r.status === 'failed').reduce((a, r) => a + r.n, 0)} échecs · coût ${nf(rows.reduce((a, r) => a + r.cost_xaf, 0))} crédits</div></div>`; }).join('')}</div>
+    <h2 style="margin:18px 0 10px">Dernières erreurs d'envoi</h2><div class="tablewrap"><table><thead><tr><th>Prévu le</th><th>Espace</th><th>Canal</th><th>Erreur</th><th>Tentatives</th></tr></thead><tbody>${n.errors.map(e => `<tr><td>${fdt(e.scheduled_at)}</td><td>${e.workspace_id}</td><td>${e.channel}</td><td class="sm">${E(e.last_error)}</td><td>${e.attempts}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">Aucune erreur.</td></tr>'}</tbody></table></div>`;
+  } else if (tab === 'plans') {
+    const pl = await get('/admin/plans');
+    body = pl.map(p => `<form class="card pf" data-c="${p.code}" novalidate><div class="row"><h2>${E(p.name)}</h2></div><div class="formgrid" style="margin-top:10px"><div class="field"><label>Prix mensuel (FCFA)</label><input name="price_monthly" value="${p.price_monthly}" inputmode="numeric"></div><div class="field"><label>Prix annuel (FCFA)</label><input name="price_yearly" value="${p.price_yearly}" inputmode="numeric"></div><div class="field"><label>Clients max (vide = illimité)</label><input name="max_customers" value="${p.max_customers ?? ''}" inputmode="numeric"></div><div class="field"><label>Dettes actives max (vide = illimité)</label><input name="max_active_debts" value="${p.max_active_debts ?? ''}" inputmode="numeric"></div></div><div class="err" role="alert"></div><button class="btn p" type="submit">Enregistrer</button></form>`).join('');
+  } else if (tab === 'settings') {
+    const s = await get('/admin/settings');
+    body = `<form id="gs" class="card" novalidate><h2 style="margin-bottom:10px">Paramètres globaux</h2><div class="formgrid">${[['sms_price_xaf', 'Prix d\'un SMS (crédits)'], ['whatsapp_price_xaf', 'Prix d\'un message WhatsApp (crédits)'], ['trial_days', 'Durée de l\'essai (jours)'], ['credit_pack_min_xaf', 'Achat minimum de crédits (FCFA)']].map(([k, l]) => `<div class="field"><label>${l}</label><input name="${k}" value="${E(s.settings[k])}" inputmode="numeric"></div>`).join('')}</div><div class="err" role="alert"></div><button class="btn p" type="submit">Enregistrer</button></form>
+    <div class="card" style="margin-top:14px"><h2 style="margin-bottom:10px">Fournisseurs (configurés par variables d'environnement)</h2>${[['SMS', s.providers.sms], ['WhatsApp', s.providers.whatsapp], ['Paiement', s.providers.payment]].map(([l, p]) => `<div class="row sm" style="padding:4px 0">${l} : ${E(p.provider || 'aucun')}<div class="sp"></div><span class="pill ${p.configured ? 'ok' : 'warn'}">${p.configured ? 'Actif' : 'Non configuré'}</span></div>`).join('')}<p class="muted sm" style="margin-top:8px">Les clés secrètes ne sont jamais affichées ni stockées dans l'interface.</p></div>`;
+  } else if (tab === 'audit') {
+    const a = await get('/admin/audit');
+    body = `<div class="tablewrap"><table><thead><tr><th>Date</th><th>Action</th><th>Cible</th><th>IP</th></tr></thead><tbody>${a.map(x => `<tr><td class="nowrap">${fdt(x.at)}</td><td>${E(x.action)}</td><td>${E(x.target)}</td><td>${E(x.ip)}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  await shell(`<div class="top"><h1>${t('admin')}</h1></div><div class="tabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" aria-pressed="${tab === k}" data-tab="${k}">${l}</button>`).join('')}</div>${body}`, hash, t('admin'));
+  app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { location.hash = '#/admin/' + b.dataset.tab; });
+  const sq = $('#sq'); if (sq) sq.onsubmit = (e) => { e.preventDefault(); location.hash = '#/admin/users?q=' + encodeURIComponent(formData(sq).q); };
+  app.querySelectorAll('[data-st]:not([data-us])').forEach(b => b.onclick = () => { location.hash = '#/admin/subscriptions' + (b.dataset.st ? '?state=' + b.dataset.st : ''); });
+  app.querySelectorAll('[data-us]').forEach(b => b.onclick = async () => { if (!await confirmBox(b.dataset.st === 'suspended' ? 'Suspendre ce compte ?' : 'Réactiver ce compte ?', 'Action journalisée.', 'Confirmer', b.dataset.st === 'suspended')) return; await patch(`/admin/users/${b.dataset.us}/status`, { status: b.dataset.st }); toast('Statut mis à jour.'); render(); });
+  app.querySelectorAll('[data-rl]').forEach(b => b.onclick = async () => { const r = await post(`/admin/users/${b.dataset.rl}/reset-link`); modal(`<h2>Lien de réinitialisation</h2><p class="muted sm">Valable ${r.expires_in_minutes} minutes. Transmettez-le uniquement à son propriétaire.</p><input readonly value="${E(r.url)}" style="margin:10px 0" onfocus="this.select()"><div class="actions"><button class="btn p" id="x">Fermer</button></div>`, d => { $('#x', d).onclick = closeModal; }); });
+  app.querySelectorAll('[data-cf]').forEach(b => b.onclick = async () => { if (!await confirmBox('Confirmer ce paiement manuellement ?', "À n'utiliser que si le règlement a bien été reçu. L'action est journalisée.", 'Confirmer')) return; try { await post(`/admin/payments/${b.dataset.cf}/confirm`); toast('Paiement confirmé.'); render(); } catch (e) { toast(e.message, true); } });
+  const adj = $('#adj'); if (adj) adj.onsubmit = async (e) => { e.preventDefault(); try { await post('/admin/credits', { ...formData(adj), workspace_id: Number(adj.workspace_id.value), amount: Number(adj.amount.value) }); toast('Crédits ajustés.'); adj.reset(); } catch (er) { adj.parentElement.querySelector('.err').textContent = er.message; } };
+  app.querySelectorAll('.pf').forEach(f => f.onsubmit = async (e) => { e.preventDefault(); const d = formData(f), n = (v) => v === '' ? null : Number(v); try { await put('/admin/plans/' + f.dataset.c, { price_monthly: Number(d.price_monthly), price_yearly: Number(d.price_yearly), max_customers: n(d.max_customers), max_active_debts: n(d.max_active_debts) }); toast('Offre mise à jour.'); } catch (er) { $('.err', f).textContent = er.message; } });
+  const gs = $('#gs'); if (gs) gs.onsubmit = async (e) => { e.preventDefault(); try { await put('/admin/settings', formData(gs)); toast('Paramètres enregistrés.'); } catch (er) { $('.err', gs).textContent = er.message; } };
+}, { admin: true });
+
+render();
+
+</script>
+</body>
+</html>
